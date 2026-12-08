@@ -24,8 +24,9 @@ auth.json
 /web/app/languages/
 /web/app/litespeed/
 
-# Twig cache
+# Twig and page cache
 /web/app/themes/*/cache
+/web/app/cache/
 
 # Mirrored third-party docs — kept locally for reference, not versioned
 /docs/_vendor/
@@ -57,10 +58,7 @@ auth.json
 /.claude/*
 !/.claude/skills/
 /.claude/skills/*
-!/.claude/skills/canopy
-!/.claude/skills/canopy/**
-!/.claude/skills/modern-css
-!/.claude/skills/modern-web-guidance
+!/.claude/skills/*
 .gemini/
 .grok/
 .codebuddy/

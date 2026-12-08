@@ -9,9 +9,13 @@ on:
 
 jobs:
   lint-and-analyse:
-    name: Lint & Static Analysis
+    name: Lint & Static Analysis (PHP ${{ matrix.php }})
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.3']
 
     steps:
       - uses: actions/checkout@v4
@@ -19,7 +23,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.5'
+          php-version: ${{ matrix.php }}
           coverage: none
 
       - name: Cache Composer dependencies
@@ -49,3 +53,7 @@ jobs:
 
       - name: Lint CSS (Stylelint)
         run: npm run lint:css
+
+      - name: Guard against inline <style> in Twig views
+        run: |
+          ! grep -rn '<style' web/app/themes/canopy/views/
