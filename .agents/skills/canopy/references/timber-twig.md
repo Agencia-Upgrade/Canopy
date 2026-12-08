@@ -1,48 +1,37 @@
 # Timber 2 and Twig
 
-This repo installs `timber/timber` `^2.5` (lock v2.5.x) with Twig 3; full API: [Timber v2 docs](https://timber.github.io/docs/v2/). Below are only Canopy's deltas.
-
-## Contents
-
-- Context
-- Twig layout
-- Objects in Twig
-- Pagination
-- Escaping
-- Filters and functions
-- Timber 1 bans
+Canopy delta-map for `timber/timber` ^2.5 with Twig 3. Full API:
+[Timber v2 docs](https://timber.github.io/docs/v2/). Theme code wins on conflict.
 
 ## Context
 
-`Timber::context()` merges:
-
-1. Global cache (`context_global()`), then `timber/context` (`Site::addToContext`)
-2. Template keys from the main query (`post`, `posts`, `term`, `author`, …)
-3. Optional `$extra` for this call only
-
-Define `timber/context` before the first `Timber::context()` in the request
-(the theme constructor does this).
-
-Shipped templates never put `posts` in `addToContext()`. Archives use the
-`posts` key Timber already set. Query strings are gone: pass an ID,
-`WP_Post`, `WP_Query`, a query **array**, or `false` (current query).
+`Timber::context()` merges global cache, `timber/context`
+(`Site::addToContext`), template keys, then `$extra`. Register the hook
+before the first call; never put page queries or `posts` in
+`addToContext()`. Outside the main render use
+`Timber::context_global()`; view dir defaults to `views/`
+([context](https://timber.github.io/docs/v2/guides/context) ·
+[locations](https://timber.github.io/docs/v2/guides/template-locations)).
 
 ## Twig layout
 
 Templates extend `layouts/base.twig` and fill `{% block content %}`.
-Includes are relative to `views/`:
+Prefer the `include()` function (upstream
+[recommendation](https://timber.github.io/docs/v2/guides/twig)) with an
+explicit context; paths are relative to `views/`:
 
 ```twig
-{% include 'partials/pagination.twig' %}
+{{ include('partials/pagination.twig') }}
 {% embed 'components/reveal.twig' %}
   {% block reveal %}{{ post.content|raw }}{% endblock %}
 {% endembed %}
 ```
 
 Gettext is registered on Twig. Text domain is `canopy`
-(`{{ __('Read more →', 'canopy') }}`). Use only functions that return a
-string — never echoing variants. WordPress functions run via
-`{{ function('wp_head') }}`.
+(`{{ __('Read more →', 'canopy') }}`). Prefer return-only functions;
+echoing variants (`_e`) are yield-dependent — wrap them instead.
+WordPress calls run via `{{ function('wp_head') }}`. Debugging: `{{ dump(post) }}`
+needs `WP_DEBUG` ([debugging](https://timber.github.io/docs/v2/guides/debugging)).
 
 ## Objects in Twig
 
@@ -61,48 +50,55 @@ Shipped loops use `post.link`, `post.title`, `post.excerpt` only. Beyond that:
 
 ## Pagination
 
-Use the collection API, as `views/partials/pagination.twig` does:
-
-- `posts.pagination.pages` — `page.link`, `page.class`, `page.title`
-- `posts.pagination.prev.link` / `posts.pagination.next.link`
-- Current page has no `page.link`; CSS expects Timber's `current` class
+Collection API (`views/partials/pagination.twig`):
+`posts.pagination.pages` (`page.link`, `.class`, `.title`),
+`.prev.link` / `.next.link`. Current page has no `page.link`; CSS
+expects Timber's `current` class.
 
 ## Escaping
 
-Timber's Twig environment defaults `autoescape` to `false`. Canopy does not
-turn it on.
+Timber's Twig defaults `autoescape` to `false`. Escape late:
 
-- `{{ post.content|raw }}` — WP already sanitized; required to keep markup
-- `{{ search_query|e }}` — user input
-- Titles, links, excerpts: output as-is in shipped templates
+| Need | Write |
+|---|---|
+| URL | `{{ post.link\|e('esc_url') }}` |
+| Attribute | `{{ value\|e('esc_attr') }}` |
+| HTML text | `{{ value\|e('esc_html') }}` |
+| Inline script string | `{{ value\|e('esc_js') }}` |
+| Post HTML | `{{ post.content\|raw }}` |
 
-Never `|raw` unsanitized input.
+Never `|raw` unsanitized input
+([escaping guide](https://timber.github.io/docs/v2/guides/escaping)).
 
 ## Filters and functions
 
-Canopy adds:
+Canopy adds one filter, `excerpt` → `wp_trim_words($text, $length = 55)`.
+Intentional override of Timber's built-in `excerpt` filter — do not
+"fix" it back. Lists use `post.excerpt` (property); the filter is unused
+in shipped templates. Canopy also adds `get_theme_mod` plus gettext
+(`__`, `_x`, `_n`, `esc_html__`, `esc_attr__`); placeholders use `|format`:
 
-- Filter `excerpt` → `wp_trim_words($text, $length = 55)`.
-  Lists use `post.excerpt` (Post property); the filter is unused in shipped
-  templates.
-- Function `get_theme_mod`
-- Gettext returning a string: `__`, `_x`, `_n`, `esc_html__`, `esc_attr__`
+```twig
+{{ __('Posted on %s', 'canopy')|format(post.date|date('F j, Y')) }}
+```
 
-Timber also exposes `get_post` / `get_posts` as Twig functions. Do not use
-them inside loops. Prefetch in PHP.
-
-Useful Timber filters: `resize`, `retina`, `wpautop`, `time_ago`, `truncate`.
+Timber's own `get_post` / `get_posts` Twig functions exist — never call
+them inside loops; prefetch in PHP. Also useful: `resize`, `retina`,
+`wpautop`, `time_ago`, `truncate`. Full-render caching stays off for this
+dynamic starter ([performance](https://timber.github.io/docs/v2/guides/performance));
+`render_twig_block()` was considered and rejected in favor of `embed`.
 
 ## Timber 1 bans
 
 | Do not write | Write |
 |---|---|
-| `new Timber\Post($id)` | `Timber::get_post($id)` |
-| `new Timber\Menu('primary')` | `Timber::get_menu('primary_navigation')` |
+| `new Timber\Post($id)` / `Menu` / `Term` / `User` | `Timber::get_post($id)` / `get_menu()` / `get_term()` |
 | `Timber::get_context()` | `Timber::context()` |
 | `Timber::get_posts('post_type=x')` | `Timber::get_posts(['post_type' => 'x'])` |
-| `Timber::get_pagination()` | `{{ posts.pagination }}` |
-| `{{ post.get_field('x') }}` | `{{ post.meta('x') }}` |
-| `{{ post.preview }}` | `{{ post.excerpt }}` |
-| Filter `timber_context` | `timber/context` |
-| Hook `timber/twig` to add filters | `timber/twig/filters` / `functions` |
+| `Timber::get_pagination()` / `$context['pagination']` | `posts.pagination` + partial |
+| `Timber::get_menu()` with no argument | `Timber::get_menu('location_slug')` |
+| `{{ post.get_field('x') }}` / `{{ post.preview }}` | `{{ post.meta('x') }}` / `{{ post.excerpt }}` |
+| `{% if posts %}` (collection object, always true) | `{% if posts\|length %}` |
+| `{% if menu %}` missing (empty location is `null`) | guard with `{% if menu %}` |
+| Timber 1 hook names (`timber_context`, `timber/twig`) | `timber/context`, `timber/twig/filters` / `functions` |
+| `\|function` filter / echoing `_e` in Twig | `function()` / `fn()`; return-only fns |
