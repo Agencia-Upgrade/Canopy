@@ -2,7 +2,7 @@
 
 {% block content %}
 	<article class="cnp-post">
-		{% include 'components/breadcrumbs.twig' %}
+		{{ include('components/breadcrumbs.twig', { crumbs: crumbs }, with_context = false) }}
 
 		<header class="cnp-post__header">
 			<h1 class="cnp-post__title">{{ post.title }}</h1>
