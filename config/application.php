@@ -12,6 +12,8 @@
  * DISALLOW_FILE_MODS, post revisions, cron, concatenated scripts).
  *
  * @package canopy
+ * @author     Agência Upgrade <contato@agenciaupgrade.com.br>
+ * @link       https://agenciaupgrade.com.br
  */
 
 use Roots\WPConfig\Config;

@@ -4,6 +4,10 @@
  * Theme hook class. Twig `{{ site }}` is a different Timber\Site from context.
  *
  * @package Canopy
+ * @author  Agência Upgrade <contato@agenciaupgrade.com.br>
+ * @author  Gustavo Muniz (creator of Canopy, founder of Agência Upgrade) https://www.linkedin.com/in/gustavomunix/
+ * @link    https://agenciaupgrade.com.br
+ * @link    https://www.linkedin.com/company/agenciaupgrade
  */
 
 namespace Canopy;

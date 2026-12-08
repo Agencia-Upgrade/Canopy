@@ -4,6 +4,7 @@
  * Configuration overrides for WP_ENV === 'production'
  *
  * @package canopy
+ * @author     Agência Upgrade <contato@agenciaupgrade.com.br>
  */
 
 use Roots\WPConfig\Config;

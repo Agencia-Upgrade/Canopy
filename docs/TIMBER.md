@@ -48,7 +48,7 @@ Use the collection API and the shipped partial. Never
 	{# markup #}
 {% endfor %}
 
-{% include 'partials/pagination.twig' %}
+{{ include('partials/pagination.twig', { posts: posts }, with_context = false) }}
 ```
 
 See `views/partials/pagination.twig` (`posts.pagination.pages`,

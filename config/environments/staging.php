@@ -4,6 +4,7 @@
  * Configuration overrides for WP_ENV === 'staging'
  *
  * @package canopy
+ * @author     Agência Upgrade <contato@agenciaupgrade.com.br>
  */
 
 use Roots\WPConfig\Config;

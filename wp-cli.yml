@@ -1,4 +1,5 @@
 # WP-CLI — Canopy
+# Agência Upgrade — https://agenciaupgrade.com.br
 
 path: web/wp
 # No `url:` here on purpose. This is a single-site install: WP-CLI derives the

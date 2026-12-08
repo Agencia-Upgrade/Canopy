@@ -1,4 +1,5 @@
 name: ⬆️ Auto-Update Dependencies
+# Agência Upgrade — https://agenciaupgrade.com.br
 
 on:
   schedule:
