@@ -6,8 +6,12 @@ on:
     - cron: '0 7 * * 1'  # Monday 07:00 UTC
   workflow_dispatch:
 
+permissions:
+  contents: write
+  pull-requests: write
+
 concurrency:
-  group: production-deploy
+  group: auto-update
   cancel-in-progress: false
 
 jobs:
@@ -53,33 +57,29 @@ jobs:
           echo "⚠️ WordPress major version updated: ${{ steps.wp-check.outputs.old_version }} → ${{ steps.wp-check.outputs.new_version }}"
           echo "Please review and test before deploying."
 
-      - name: Commit and push
+      - name: Open update pull request
         if: hashFiles('composer.lock') != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git config user.email "noreply@github.com"
           git config user.name "GitHub Actions"
+          git checkout -B chore/auto-update-dependencies
           git add composer.lock
-          git commit -m "chore: update dependencies" --allow-empty || true
-          git push
+          git commit -m "chore: update dependencies" || exit 0
+          git push --force-with-lease origin chore/auto-update-dependencies
+          if out=$(gh pr create --title "chore: update dependencies" \
+            --body "Automated dependency update. Merging to main runs CI; production deploys from main." 2>&1); then
+            echo "$out"
+          elif [ -n "$(gh pr list --head chore/auto-update-dependencies --json number --jq '.[].number')" ]; then
+            echo "Update pull request already exists."
+          else
+            echo "$out"
+            echo "Pull request creation failed." >&2
+            exit 1
+          fi
 
-      - name: Auto-deploy if changed
-        if: hashFiles('composer.lock') != '' && steps.wp-check.outputs.major != 'true'
-        uses: appleboy/ssh-action@v1.2.5
-        with:
-          host: ${{ secrets.PROD_SSH_HOST }}
-          port: ${{ secrets.PROD_SSH_PORT }}
-          username: ${{ secrets.PROD_SSH_USER }}
-          key: ${{ secrets.PROD_SSH_KEY }}
-          script: |
-            set -euo pipefail
-            BEDROCK="${{ secrets.PROD_WP_PATH }}"
-            WP="wp --path=$BEDROCK/web/wp"
-
-            cd "$BEDROCK"
-            git pull origin main
-            composer install --no-dev --optimize-autoloader
-            $WP rewrite flush --allow-root --quiet
-            $WP cache flush --allow-root --quiet
-            $WP eval 'Timber\Cache\Cleaner::clear_cache_timber();' --allow-root --quiet
-            $WP eval 'Timber\Cache\Cleaner::clear_cache_twig();' --allow-root --quiet
-            echo "✓ Auto-deploy completed"
+      - name: Hold major WordPress updates for review
+        if: steps.wp-check.outputs.major == 'true'
+        run: |
+          echo "Major WordPress update held for review in the update pull request."

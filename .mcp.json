@@ -1,13 +1,10 @@
 {
   "mcpServers": {
     "code-review-graph": {
-      "command": "/Users/gusmunix/.local/share/pipx/venvs/code-review-graph/bin/python",
+      "command": "code-review-graph",
       "args": [
-        "-m",
-        "code_review_graph",
         "serve"
       ],
-      "cwd": "/Users/gusmunix/Developer/Wordpress/Canopy",
       "type": "stdio"
     }
   }
