@@ -1,7 +1,5 @@
 # CSS Patterns & Conventions
 
-> Developed by Agência Upgrade — https://agenciaupgrade.com.br
-
 How Canopy's CSS is organized, and how to edit or extend it. All styles live in
 one file — `web/app/themes/canopy/assets/styles/main.css` — served as-is with no
 build step. This guide is the map; `main.css` is the source of truth.

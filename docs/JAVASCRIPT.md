@@ -1,128 +1,84 @@
-# JavaScript Patterns & Conventions
+# JavaScript: Islands
 
-> Developed by Agência Upgrade — https://agenciaupgrade.com.br
-
-## Architecture Overview
-
-Canopy ships JavaScript as **islands**: small per-component modules that load
-only when their markup is on the page, and only once it scrolls into view.
-There is no build step. `site.js` is a native ES module enqueued with
-`wp_enqueue_script_module()`, and islands are loaded with dynamic `import()`.
-
-A page that doesn't use an island never downloads its code — or its
-dependencies. Motion ([motion.dev](https://motion.dev)), for example, is
-imported *inside* an island, so it ships only with the components that animate.
+Canopy ships JavaScript as **islands**: small per-component ES modules that
+load only when their markup is on the page, and only once it nears the
+viewport. There is no build step. `site.js` is a native ES module enqueued
+with `wp_enqueue_script_module()`; islands load through dynamic `import()`.
 
 ```
 assets/scripts/
-├── site.js              ← island loader (scans data-island, lazy-imports modules)
+├── site.js              ← island host (scans data-island, lazy-imports modules)
 └── islands/
-    └── reveal.js        ← example island: imports Motion, animates on view
+    └── reveal.js        ← example island: Motion fade-up on view
 ```
 
-## How It Works
+## Contract
 
-1. **Markup opts in** with a `data-island` attribute naming the island:
+1. Markup opts in with `data-island="<name>"`. Add `data-island-eager` to
+   hydrate immediately (above the fold); otherwise hydration waits for the
+   element to near the viewport (`IntersectionObserver`, 100px `rootMargin`).
+2. The module lives at `assets/scripts/islands/<name>.js` and **default-exports
+   one function** receiving the element. Do not edit `site.js` to add an
+   island — it resolves `./islands/<name>.js` by convention.
+3. A page Twig may instead set `data-island-src` to a same-origin file under
+   `assets/scripts/islands/`.
+4. Never import heavy dependencies at the top of `site.js`. Import them inside
+   the island that needs them.
+5. Respect reduced motion: skip animation unless the user opts in.
 
-   ```html
-   <div data-island="reveal"> … </div>
-   ```
-
-2. **`site.js` is a host, not a registry.** It observes every `[data-island]`
-   with an `IntersectionObserver` and loads `./islands/<name>.js`. You do not
-   add the name to `site.js`. A page Twig can also set `data-island-src` to a
-   same-origin file under `assets/scripts/islands/`.
-
-3. **Hydration** happens when the element nears the viewport (the observer uses
-   a 100px `rootMargin`, so it fires ~100px before scroll-in): the module is
-   imported and its default export is called with the element.
-
-   ```js
-   // assets/scripts/site.js — convention, no map
-   import(`./islands/${name}.js`);
-   ```
-
-4. **Eager hydration** — add `data-island-eager` to hydrate immediately
-   instead of waiting for scroll (use for above-the-fold components).
-
-   ```html
-   <div data-island="reveal" data-island-eager> … </div>
-   ```
-
-## Writing an Island
-
-An island is a module with a **default export** that receives its element:
+## Example (shipped `reveal.js`)
 
 ```js
-// assets/scripts/islands/reveal.js
-import { animate } from 'https://cdn.jsdelivr.net/npm/motion@12.40.0/+esm';
+import { animate, stagger } from 'https://cdn.jsdelivr.net/npm/motion@12.40.0/+esm';
 
 export default function reveal(el) {
-  if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-    return;
-  }
+	if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		return;
+	}
 
-  animate(
-    el,
-    { opacity: [0, 1], transform: ['translateY(20px)', 'translateY(0)'] },
-    { duration: 0.6, easing: 'ease-out' }
-  );
+	const items = el.hasAttribute('data-reveal-stagger')
+		? [...el.children]
+		: [el];
+
+	if (!items.length) {
+		return;
+	}
+
+	animate(
+		items,
+		{ opacity: [0, 1], transform: ['translateY(0.75rem)', 'none'] },
+		{
+			duration: 0.55,
+			easing: 'ease-out',
+			delay: items.length > 1 ? stagger(0.08) : 0,
+		},
+	);
 }
 ```
 
-Conventions:
+A page that never renders `data-island="reveal"` never downloads Motion.
 
-- **Default export, one argument** — the hydrated element.
-- **Respect reduced motion** — animate only when
-  `prefers-reduced-motion: no-preference` matches.
-- **Import heavy deps inside the island** — never at the top of `site.js`.
-  Pin the version in the CDN URL (`motion@12.40.0`).
-- **Vanilla JS**, ES6+, runs natively — no jQuery, no transpilation.
+## Adding a library without package.json
 
-## Adding a New Island
+Two options, both inside the island that needs the library:
 
-Two steps — do not edit `site.js`.
+1. **ESM CDN import** — pin the version in the URL, as above
+   (`motion@12.40.0`). Works with no local files.
+2. **Pinned local file** — drop the vendored `.js` into
+   `assets/vendor/<lib>-<version>.js` and import it relatively from the
+   island (`import … from '../../vendor/<lib>-<version>.js'`), or enqueue
+   it with `wp_enqueue_script_module()` and a `filemtime()` version. Keep
+   the version in the filename so updates are explicit.
 
-1. **Create the module** at `assets/scripts/islands/<name>.js` with a default
-   export.
+## Caching
 
-2. **Mark the Twig** with `data-island="<name>"`, or wrap with the generic
-   island component:
-
-   ```twig
-   {% embed 'components/island.twig' with { name: 'pricing' } %}
-     {% block island %}…{% endblock %}
-   {% endembed %}
-   ```
-
-   Optional Motion (Framer Motion) is `components/reveal.twig` →
-   `islands/reveal.js`. A page that never includes that markup never
-   downloads Motion.
-
-   Do not put JavaScript source inside the Twig. There is no compiler to
-   extract it (Astro/Svelte do that at build time). Twig declares; the
-   `.js` file runs.
-
-## Loading
-
-`site.js` is enqueued in `Site::enqueueAssets()` as a script module, with
-`filemtime()` for cache-busting:
-
-```php
-wp_enqueue_script_module(
-    'canopy-site',
-    $uri . '/assets/scripts/site.js',
-    [],
-    filemtime($dir . '/assets/scripts/site.js')
-);
-```
-
-Because islands are imported relative to `site.js`, they are cache-busted by
-the browser's module resolution — no separate enqueue per island.
+Only `site.js` carries a `filemtime()` version. Islands resolve to
+unversioned URLs, so browsers cache them by URL — changing an island alone
+does not change any URL. The deploy flow's cache purge covers this; while
+developing locally, hard-refresh.
 
 ## Resources
 
 - [MDN — Dynamic import()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/import)
 - [MDN — IntersectionObserver](https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API)
-- [MDN — JavaScript modules](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules)
-- [Motion](https://motion.dev/)
+- [Motion](https://motion.dev/) — used only by the `reveal` example island
