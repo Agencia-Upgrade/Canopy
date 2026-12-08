@@ -35,7 +35,7 @@ jobs:
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
 
-      - name: Lint (Pint PSR-12)
+      - name: Lint (Pint PER-CS)
         run: composer lint
 
       - name: Static analysis (PHPStan level 5)

@@ -65,13 +65,9 @@ class Site extends TimberSite
         ]);
     }
 
-    public function registerPostTypes(): void
-    {
-    }
+    public function registerPostTypes(): void {}
 
-    public function registerTaxonomies(): void
-    {
-    }
+    public function registerTaxonomies(): void {}
 
     /** Source CSS/JS — filemtime() cache-busts; there is no build. */
     public function enqueueAssets(): void
@@ -86,14 +82,14 @@ class Site extends TimberSite
             'canopy-main',
             $uri . '/assets/styles/main.css',
             [],
-            file_exists($cssPath) ? (string) filemtime($cssPath) : null
+            file_exists($cssPath) ? (string) filemtime($cssPath) : null,
         );
 
         wp_enqueue_script_module(
             'canopy-site',
             $uri . '/assets/scripts/site.js',
             [],
-            file_exists($jsPath) ? (string) filemtime($jsPath) : null
+            file_exists($jsPath) ? (string) filemtime($jsPath) : null,
         );
 
         if (is_singular()) {
@@ -159,9 +155,7 @@ class Site extends TimberSite
         wp_dequeue_style('wp-img-auto-sizes-contain');
     }
 
-    public function customizeRegister(\WP_Customize_Manager $customize): void
-    {
-    }
+    public function customizeRegister(\WP_Customize_Manager $customize): void {}
 
     public function addNoindexTags(): void
     {
@@ -289,7 +283,7 @@ class Site extends TimberSite
                 '@context' => 'https://schema.org',
                 '@graph'   => $graph,
             ],
-            JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+            JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
         ) . '</script>' . "\n";
     }
 
