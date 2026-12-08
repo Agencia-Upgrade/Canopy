@@ -284,12 +284,12 @@ class Site extends TimberSite
     }
 
     /**
-     * get_the_archive_title() returns entities (e.g. &amp;); decode after
-     * stripping so Twig |e escapes exactly once.
+     * Titles from get_the_title()/get_the_archive_title() carry HTML entities;
+     * normalize to plain text here so Twig |e escapes exactly once at output.
      */
-    private function plainArchiveTitle(): string
+    private function plainText(string $html): string
     {
-        return html_entity_decode(wp_strip_all_tags(get_the_archive_title()), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        return html_entity_decode(wp_strip_all_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
     }
 
     /**
@@ -334,7 +334,7 @@ class Site extends TimberSite
 
                 if ($postsPageId > 0) {
                     $crumbs[] = [
-                        'title' => (string) get_the_title($postsPageId),
+                        'title' => $this->plainText((string) get_the_title($postsPageId)),
                         'url'   => (string) get_permalink($postsPageId),
                     ];
                 } else {
@@ -347,7 +347,7 @@ class Site extends TimberSite
             }
 
             $crumbs[] = [
-                'title' => (string) get_the_title(),
+                'title' => $this->plainText((string) get_the_title()),
                 'url'   => null,
             ];
 
@@ -357,7 +357,7 @@ class Site extends TimberSite
         if (is_home()) {
             $postsPageId = (int) get_option('page_for_posts');
             $crumbs[] = [
-                'title' => $postsPageId > 0 ? (string) get_the_title($postsPageId) : __('Blog', 'canopy'),
+                'title' => $postsPageId > 0 ? $this->plainText((string) get_the_title($postsPageId)) : __('Blog', 'canopy'),
                 'url'   => null,
             ];
 
@@ -366,7 +366,7 @@ class Site extends TimberSite
 
         if (is_archive()) {
             $crumbs[] = [
-                'title' => $this->plainArchiveTitle(),
+                'title' => $this->plainText(get_the_archive_title()),
                 'url'   => null,
             ];
         }
@@ -384,7 +384,7 @@ class Site extends TimberSite
         $context['footer_menu'] = Timber::get_menu('footer_navigation');
 
         $context['body_class'] = implode(' ', get_body_class());
-        $context['archive_title'] = $this->plainArchiveTitle();
+        $context['archive_title'] = $this->plainText(get_the_archive_title());
         $context['search_query'] = get_search_query(false);
         $context['crumbs'] = $this->breadcrumbs();
 
