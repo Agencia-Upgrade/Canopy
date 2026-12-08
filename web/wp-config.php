@@ -1,6 +1,6 @@
 <?php
 
-// Guard prevents LiteSpeed Cache from injecting a bare define() on plugin activation.
+// Kept so the optional LiteSpeed Cache drop-in loads, and so plugin activation cannot inject a duplicate bare define() here.
 defined('WP_CACHE') || define('WP_CACHE', true);
 
 /**
