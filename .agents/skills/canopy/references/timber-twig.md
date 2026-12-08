@@ -4,10 +4,9 @@ Canopy delta-map for Timber 2.5 + Twig 3 ([full API](https://timber.github.io/do
 
 ## Context
 
-`Timber::context()` merges global cache, `timber/context`, template keys, then
-`$extra` (register the hook before the first call; never page queries or `posts`
-in `addToContext()`). Outside the main render: `Timber::context_global()`
-([context](https://timber.github.io/docs/v2/guides/context)); view dir is `views/` ([locations](https://timber.github.io/docs/v2/guides/template-locations)).
+`Timber::context()` merges global cache, `timber/context`, template keys, then `$extra`
+(hook before first call; never page queries/`posts` in `addToContext()`). Outside the
+main render: `Timber::context_global()` ([context](https://timber.github.io/docs/v2/guides/context)); `views/` default ([locations](https://timber.github.io/docs/v2/guides/template-locations)).
 
 ## Twig layout
 
@@ -20,7 +19,7 @@ debug with `dump()` + `WP_DEBUG` ([guide](https://timber.github.io/docs/v2/guide
 
 ## Objects in Twig
 
-Shipped loops use `post.link`, `post.title`, `post.excerpt` only. Beyond that:
+Shipped loops use `post.link`/`title`/`excerpt`; beyond that:
 
 | Need | Use |
 |---|---|
@@ -34,8 +33,7 @@ Shipped loops use `post.link`, `post.title`, `post.excerpt` only. Beyond that:
 
 ## Pagination
 
-Collection API (`partials/pagination.twig`): `.pages` (`link`/`.class`/`.title`),
-`.prev`/`.next.link`. Current page has no link; CSS expects `.current`.
+Collection API (`partials/pagination.twig`): `.pages` (`link`/`.class`/`.title`), `.prev`/`.next.link`; current page has no link (CSS `.current`).
 
 ## Escaping
 
@@ -53,14 +51,11 @@ Never `|raw` unsanitized input ([guide](https://timber.github.io/docs/v2/guides/
 
 ## Filters and functions
 
-Canopy adds one filter, `excerpt` → `wp_trim_words($text, $length = 55)`.
-Intentional override of Timber's built-in `excerpt` filter — do not
-"fix" it back. Lists use `post.excerpt` (property); the filter is unused
-in shipped templates. Canopy also adds `get_theme_mod` plus gettext
-(`__`, `_x`, `_n`, `esc_html__`, `esc_attr__`); placeholders via `|format`
+Canopy adds one filter, `excerpt` → `wp_trim_words($text, $length = 55)` — intentional
+override of Timber's built-in (do not "fix" back; lists use the `post.excerpt` property).
+Plus `get_theme_mod` + gettext (`__`, `_x`, `_n`, `esc_html__`, `esc_attr__`); placeholders via `|format`
 (`{{ __('Posted on %s', 'canopy')|format(post.date|date('F j, Y')) }}`).
-No full-render caching ([performance](https://timber.github.io/docs/v2/guides/performance));
-`render_twig_block()` rejected for `embed`.
+No full-render caching ([performance](https://timber.github.io/docs/v2/guides/performance)); `render_twig_block()` rejected for `embed`.
 
 ## Timber 1 bans
 

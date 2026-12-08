@@ -11,8 +11,7 @@ $context = Timber::context();
 Timber::render('templates/page.twig', $context);
 ```
 
-PHP + Twig pair in theme root / `views/` (`Canopy\` in `src/`). `Template Name:`
-makes a selectable page template; keep hierarchy fallbacks header-free.
+PHP+Twig pair in theme root/`views/` (`Canopy\` in `src/`). `Template Name:` = selectable page template; hierarchy fallbacks stay header-free.
 
 ## Context extras
 
@@ -28,10 +27,8 @@ Or merge: `Timber::context(['related' => $posts])`. Never page queries in `addTo
 
 ## CPT and taxonomies
 
-Register on `init` in `Site::registerPostTypes()` / `registerTaxonomies()`,
-priority ≤ 10. Add `single-{cpt}.php` + Twig (and archive pair when the layout
-differs). Custom classes via `timber/post/classmap`
-([guide](https://timber.github.io/docs/v2/guides/class-maps)).
+Register on `init` in `Site::registerPostTypes()` / `registerTaxonomies()`, priority ≤ 10.
+Add `single-{cpt}.php` + Twig (and archive pair when the layout differs); custom classes via `timber/post/classmap` ([guide](https://timber.github.io/docs/v2/guides/class-maps)).
 
 ## Filters, functions, Customizer
 

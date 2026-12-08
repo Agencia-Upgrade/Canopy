@@ -26,9 +26,8 @@ Read only the matching file (paths relative to this skill).
 
 ## Boot
 
-`web/index.php` loads only `wp/wp-blog-header.php`; `web/wp-config.php` ends
-in literal `wp-settings.php`. Boot: `Timber::init()` then `new Canopy\Site()`;
-view dir `views/`; `Canopy\` → `src/`. Register `timber/context` before the first call.
+`web/index.php` loads only `web/wp/wp-blog-header.php`; `web/wp-config.php` ends in literal `wp-settings.php`.
+Boot: `Timber::init()` + `new Canopy\Site()`; `views/` default; `Canopy\` → `src/`; `timber/context` before the first call.
 
 ## Hard rules
 
@@ -50,8 +49,7 @@ view dir `views/`; `Canopy\` → `src/`. Register `timber/context` before the fi
 
 ### Page or view
 
-1. Add a hierarchy PHP file (or `page-{slug}.php` / dedicated `Template Name:`
-   file); never overload `index.php` / `404.php` as page templates.
+1. Add a hierarchy PHP file (or `page-{slug}.php` / dedicated `Template Name:` file); never overload `index.php` / `404.php`.
 2. Render `views/templates/<name>.twig`: extend `layouts/base.twig`, fill `content`
    (two-call shape: [php.md](references/php.md)).
 3. `cnp-<block>` BEM + `@scope` in `@layer components`, in render-tree order.
@@ -59,8 +57,7 @@ view dir `views/`; `Canopy\` → `src/`. Register `timber/context` before the fi
 
 ### CPT
 
-1. `register_post_type()` in `Site::registerPostTypes()` on `init` (priority ≤ 10);
-   taxonomy in `registerTaxonomies()` if needed.
+1. `register_post_type()` in `Site::registerPostTypes()` on `init` (priority ≤ 10); taxonomy in `registerTaxonomies()` if needed.
 2. `single-{cpt}.php` + Twig (and `archive-{cpt}.php` pair) when the layout differs.
 3. Extra queries on `$context` in those files; custom PHP classes via
    `timber/post/classmap`.
@@ -80,11 +77,9 @@ view dir `views/`; `Canopy\` → `src/`. Register `timber/context` before the fi
 Register in `Site::addFiltersToTwig()` / `addFunctionsToTwig()`:
 
 ```php
-$filters['excerpt'] = [
-    'callable' => function ($text, $length = 55) {
-        return wp_trim_words($text, $length);
-    },
-];
+$filters['excerpt'] = ['callable' => function ($text, $length = 55) {
+    return wp_trim_words($text, $length);
+}];
 $functions['get_theme_mod'] = ['callable' => 'get_theme_mod'];
 ```
 
@@ -96,13 +91,11 @@ hook). Prefer return-only functions; echoing fns are yield-dependent.
 1. `assets/scripts/islands/<name>.js` — `export default function (el) { … }`.
 2. Twig `data-island="<name>"` (eager above the fold; same-origin `data-island-src`).
    Never register in `site.js`, never JS source in Twig.
-3. Heavy deps stay inside the island, version-pinned ([details](references/css-js.md)).
-   Animate only on `prefers-reduced-motion: no-preference`.
+3. Heavy deps stay inside the island, version-pinned ([details](references/css-js.md)); animate only on `prefers-reduced-motion: no-preference`.
 
 ### Menu
 
-1. Location in `register_nav_menus()` inside `themeSupports()`; fetch with
-   `Timber::get_menu('location_slug')` in `addToContext()` (no-arg call is gone).
+1. Location in `register_nav_menus()` inside `themeSupports()`; fetch with `Timber::get_menu('location_slug')` in `addToContext()` (no-arg call is gone).
 2. Twig: `{% if menu %}` (empty locations return `null`), loop `menu.items`
    (`item.children` / `item.current` are not in the shipped header).
 

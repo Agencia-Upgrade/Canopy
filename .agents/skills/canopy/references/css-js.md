@@ -12,10 +12,8 @@ Canopy CSS rule set (tokens live in `assets/styles/main.css`; human map:
 - Fence: `@scope (.cnp-block)` per component (donut where chrome meets post
   HTML); BEM `cnp-` on the markup. Order `@scope` blocks per the render-tree
   list ([THEME.md](../../../../docs/THEME.md)). Exception: `.cnp-pagination__link.current`.
-- Write: nest with `&`; `:has()` over `.has-*`; logical properties
-  (`padding-block`, `inline-size`); `@container` + `cqi` over breakpoints;
-  `text-wrap: balance`/`pretty`. Footguns: middle `clamp()` term must
-  include `rem` (never bare `cqi`); ranged queries must not overlap.
+- Write: nest with `&`; `:has()` over `.has-*`; logical props; `@container`+`cqi`; `text-wrap: balance`/`pretty`.
+  Footguns: middle `clamp()` term needs `rem` (never bare `cqi`); ranged queries must not overlap.
 - Motion only inside `@media (prefers-reduced-motion: no-preference)`.
 
 Flat `views/` only: no Atomic Design, no `@atoms`, no Symfony UX, no macros-for-a-design-system
