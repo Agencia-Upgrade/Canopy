@@ -58,7 +58,7 @@ export default function reveal(el) {
 
 A page that never renders `data-island="reveal"` never downloads Motion.
 
-## Adding a library without package.json
+## Adding a library
 
 Two options, both inside the island that needs the library:
 

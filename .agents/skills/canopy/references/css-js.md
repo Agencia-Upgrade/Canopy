@@ -1,9 +1,7 @@
 # CSS and JavaScript
 
-This file holds the Canopy-specific conventions. General CSS rules come from
-the versioned `modern-css` skill (`.agents/skills/modern-css`); this file wins
-where they differ. Token values live in `assets/styles/main.css`. Human map:
-`docs/CSS-PATTERNS.md` (may be removed later).
+This file is the Canopy CSS rule set. Token values live in
+`assets/styles/main.css`. Human map: `docs/CSS-PATTERNS.md`.
 
 ## Contents
 
@@ -17,7 +15,7 @@ where they differ. Token values live in `assets/styles/main.css`. Human map:
 
 ## CSS rules
 
-Author CSS as if the modern-css skill were open. No preprocessor. One file:
+Author CSS per the rule table below. No preprocessor. One file:
 `web/app/themes/canopy/assets/styles/main.css`. Served as-is; `filemtime()`
 cache-busts.
 

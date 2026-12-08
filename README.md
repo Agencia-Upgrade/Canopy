@@ -7,11 +7,10 @@ Bedrock + Timber 2 + Twig 3 on WordPress 7. One CSS file, JS islands, no build s
 - Bedrock — WordPress as a Composer dependency (`config/` + `web/app/`)
 - Timber 2.x (`timber/timber ^2.5`) — Twig views in `web/app/themes/canopy/views/`
 - Laravel Pint — PER-CS (repo choice, not WPCS)
-- Stylelint on `assets/styles/main.css` (`npm run lint:css`)
 - JS islands (`data-island="…"`, Motion loaded only inside the island that needs it)
 - LiteSpeed Cache configuration (optional — applies only on LiteSpeed servers)
 
-Requires PHP 8.2+, Composer 2, and Docker for local development.
+Requires PHP 8.2+, Composer 2, and Docker for local development. No Node, no build step.
 
 ## Quick start
 
@@ -34,7 +33,6 @@ docker compose exec php wp --allow-root <cmd> --flags  # WP-CLI with flags
 composer lint                # check PHP style (Pint)
 composer lint:fix            # fix PHP style
 composer phpstan             # static analysis
-npm run lint:css             # check CSS (needs `npm install` first)
 ```
 
 ## Structure
@@ -50,7 +48,6 @@ web/
     └── assets/         # styles/main.css, scripts/site.js + islands/
 Makefile                # Docker shortcuts
 composer.json           # PHP deps (no build step)
-package.json            # CSS lint deps only
 ```
 
 Boot: `web/index.php` → `web/wp/wp-blog-header.php` → `web/wp-config.php`

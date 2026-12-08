@@ -43,18 +43,12 @@ auth.json
 # Logs
 *.log
 
-# Agent / Claude local state. Only the Canopy, modern-css and
-# modern-web-guidance skills are versioned.
-/skills-lock.json
+# Agent local state. Only the Canopy skill is versioned.
 /.agents/*
 !/.agents/skills/
 /.agents/skills/*
 !/.agents/skills/canopy/
 !/.agents/skills/canopy/**
-!/.agents/skills/modern-css/
-!/.agents/skills/modern-css/**
-!/.agents/skills/modern-web-guidance/
-!/.agents/skills/modern-web-guidance/**
 /.claude/*
 !/.claude/skills/
 /.claude/skills/*
@@ -73,5 +67,3 @@ Thumbs.db
 .vscode/
 *.swp
 *.swo
-# Added by code-review-graph
-.code-review-graph/
