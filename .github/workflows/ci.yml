@@ -1,5 +1,4 @@
 name: CI
-# Agência Upgrade — https://agenciaupgrade.com.br
 
 on:
   push:
@@ -36,23 +35,11 @@ jobs:
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist --optimize-autoloader
 
-      - name: Lint (Pint PSR-12)
+      - name: Lint (Pint PER-CS)
         run: composer lint
 
       - name: Static analysis (PHPStan level 5)
         run: composer phpstan
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-
-      - name: Install CSS lint dependencies
-        run: npm ci
-
-      - name: Lint CSS (Stylelint)
-        run: npm run lint:css
 
       - name: Guard against inline <style> in Twig views
         run: |

@@ -40,7 +40,7 @@ Redis, SMTP). Deployments never overwrite it.
 ## Verify
 
 - Homepage and `/wp/wp-admin` load.
-- `web/app/themes/canopy/cache/twig/` is empty or absent (recreated on
+- `web/app/cache/twig/` is empty or absent (recreated on
   first render — the deploy step clears it).
 - `wp cache flush` + `wp rewrite flush` ran without errors.
 

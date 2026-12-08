@@ -27,8 +27,8 @@ Timber::render('templates/archive.twig', $context);
 |---|---|
 | `menu` | `Timber::get_menu('primary_navigation')` |
 | `footer_menu` | `Timber::get_menu('footer_navigation')` |
-| `body_class` | `get_body_class()` as a string |
-| `archive_title` | `get_the_archive_title()` |
+| `body_class` | `get_body_class()` joined with spaces |
+| `archive_title` | archive title, tags stripped and entities decoded (safe under `\|e`) |
 | `search_query` | `get_search_query(false)` |
 | `crumbs` | Breadcrumb list (`title`, `url`) |
 
@@ -60,13 +60,13 @@ One filter in `Site::addFiltersToTwig()`:
 ```
 
 Functions in `Site::addFunctionsToTwig()`: `get_theme_mod` plus the gettext
-family (`__`, `_e`, `_x`, `_n`, `esc_html__`, `esc_attr__`, …) for
+family (`__`, `_x`, `_n`, `esc_html__`, `esc_attr__`) for
 translatable strings.
 
 ## Escaping
 
-Twig autoescapes. Escape URLs explicitly; raw HTML only for sanitized post
-content:
+Twig does not autoescape (Timber default is off). Escape everything
+explicitly; raw HTML only for sanitized post content:
 
 ```twig
 <a href="{{ post.link|e('esc_url') }}">{{ post.title }}</a>

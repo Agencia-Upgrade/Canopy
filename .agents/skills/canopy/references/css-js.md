@@ -1,9 +1,7 @@
 # CSS and JavaScript
 
-This file holds the Canopy-specific conventions. General CSS rules come from
-the versioned `modern-css` skill (`.agents/skills/modern-css`); this file wins
-where they differ. Token values live in `assets/styles/main.css`. Human map:
-`docs/CSS-PATTERNS.md` (may be removed later).
+This file is the Canopy CSS rule set. Token values live in
+`assets/styles/main.css`. Human map: `docs/CSS-PATTERNS.md`.
 
 ## Contents
 
@@ -17,7 +15,7 @@ where they differ. Token values live in `assets/styles/main.css`. Human map:
 
 ## CSS rules
 
-Author CSS as if the modern-css skill were open. No preprocessor. One file:
+Author CSS per the rule table below. No preprocessor. One file:
 `web/app/themes/canopy/assets/styles/main.css`. Served as-is; `filemtime()`
 cache-busts.
 
@@ -129,9 +127,10 @@ export default function reveal(el) {
 - `data-island-src` is optional and must be same-origin under `islands/`.
 - Host calls the island **then** strips `data-island`. Import errors also
   strip it so content is never stuck at `opacity: 0`.
-- `html.js` (tiny inline in `head.twig`) + `@media (prefers-reduced-motion:
-  no-preference)` hide `.cnp-reveal[data-island="reveal"]` only when JS ran.
-  No JS → content stays visible. Motion is not downloaded.
+- The inline script in `head.twig` adds a `js` class to `<html>`; `@media
+  (prefers-reduced-motion: no-preference)` hides
+  `.cnp-reveal[data-island="reveal"]` only then. No JS → content stays
+  visible. Motion is not downloaded.
 - Motion (`motion.dev`) is imported **inside** `islands/reveal.js`, version-pinned:
 
   `https://cdn.jsdelivr.net/npm/motion@12.40.0/+esm`
@@ -141,7 +140,6 @@ export default function reveal(el) {
   extract step; inline JS would duplicate, break `document.currentScript` in
   modules, and fight CSP.
 - Do not enqueue island files separately.
-- `head.twig` preconnects `https://cdn.jsdelivr.net`.
 - Vanilla JS. No jQuery, no transpile.
 
 Shipped Motion island: `views/components/reveal.twig` + `islands/reveal.js`.

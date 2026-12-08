@@ -9,12 +9,9 @@
  * Upstream: roots/bedrock (config/application.php). Local deltas kept here:
  * strict DATABASE_URL parsing with decoded credentials, DB_SSL client flag,
  * Redis host/port defaults, and hardened admin defaults (DISALLOW_FILE_EDIT,
- * DISALLOW_FILE_MODS, post revisions, cron, concatenated scripts). Comment
- * only — no behavior change.
+ * DISALLOW_FILE_MODS, post revisions, cron, concatenated scripts).
  *
- * @package    canopy
- * @author     Agência Upgrade <contato@agenciaupgrade.com.br>
- * @link       https://agenciaupgrade.com.br
+ * @package canopy
  */
 
 use Roots\WPConfig\Config;

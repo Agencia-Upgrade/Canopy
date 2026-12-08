@@ -4,10 +4,6 @@
  * Theme hook class. Twig `{{ site }}` is a different Timber\Site from context.
  *
  * @package Canopy
- * @author  Agência Upgrade <contato@agenciaupgrade.com.br>
- * @author  Gustavo Muniz (creator of Canopy, founder of Agência Upgrade) https://www.linkedin.com/in/gustavomunix/
- * @link    https://agenciaupgrade.com.br
- * @link    https://www.linkedin.com/company/agenciaupgrade
  */
 
 namespace Canopy;
@@ -34,7 +30,6 @@ class Site extends TimberSite
         add_filter('timber/twig/filters', [$this, 'addFiltersToTwig']);
         add_filter('timber/twig/functions', [$this, 'addFunctionsToTwig']);
         add_filter('timber/twig/environment/options', [$this, 'updateTwigEnvironmentOptions']);
-        add_filter('robots_txt', [$this, 'updateRobotsTxt'], 10, 2);
         add_filter('wp_sitemaps_enabled', '__return_false');
         add_filter('wp_mail_from', [$this, 'mailFrom']);
         add_filter('wp_mail_from_name', [$this, 'mailFromName']);
@@ -65,13 +60,9 @@ class Site extends TimberSite
         ]);
     }
 
-    public function registerPostTypes(): void
-    {
-    }
+    public function registerPostTypes(): void {}
 
-    public function registerTaxonomies(): void
-    {
-    }
+    public function registerTaxonomies(): void {}
 
     /** Source CSS/JS — filemtime() cache-busts; there is no build. */
     public function enqueueAssets(): void
@@ -86,14 +77,14 @@ class Site extends TimberSite
             'canopy-main',
             $uri . '/assets/styles/main.css',
             [],
-            file_exists($cssPath) ? (string) filemtime($cssPath) : null
+            file_exists($cssPath) ? (string) filemtime($cssPath) : null,
         );
 
         wp_enqueue_script_module(
             'canopy-site',
             $uri . '/assets/scripts/site.js',
             [],
-            file_exists($jsPath) ? (string) filemtime($jsPath) : null
+            file_exists($jsPath) ? (string) filemtime($jsPath) : null,
         );
 
         if (is_singular()) {
@@ -108,14 +99,15 @@ class Site extends TimberSite
     /** Gutenberg, emoji, generator, and discovery links this theme does not use. */
     public function cleanFrontend(): void
     {
-        // Core registers these hooks before the theme loads, so removal here works.
-        remove_action('wp_enqueue_scripts', 'wp_enqueue_global_styles', 1);
+        // Core hooks these on wp_enqueue_scripts at priority 10 but re-prints
+        // global/stored styles on wp_footer at priority 1: match each site.
+        remove_action('wp_enqueue_scripts', 'wp_enqueue_global_styles', 10);
         remove_action('wp_footer', 'wp_enqueue_global_styles', 1);
-        remove_action('wp_enqueue_scripts', 'wp_enqueue_classic_theme_styles', 1);
-        remove_action('wp_enqueue_scripts', 'wp_enqueue_stored_styles', 1);
+        remove_action('wp_enqueue_scripts', 'wp_enqueue_classic_theme_styles', 10);
+        remove_action('wp_enqueue_scripts', 'wp_enqueue_stored_styles', 10);
         remove_action('wp_footer', 'wp_enqueue_stored_styles', 1);
         remove_action('wp_body_open', 'wp_global_styles_render_svg_filters');
-        remove_action('wp_enqueue_scripts', 'wp_enqueue_img_auto_sizes_contain_css_fix');
+        remove_action('wp_head', 'wp_enqueue_img_auto_sizes_contain_css_fix', 0);
 
         remove_action('wp_head', 'print_emoji_detection_script', 7);
         remove_action('wp_print_styles', 'print_emoji_styles');
@@ -159,9 +151,7 @@ class Site extends TimberSite
         wp_dequeue_style('wp-img-auto-sizes-contain');
     }
 
-    public function customizeRegister(\WP_Customize_Manager $customize): void
-    {
-    }
+    public function customizeRegister(\WP_Customize_Manager $customize): void {}
 
     public function addNoindexTags(): void
     {
@@ -289,8 +279,17 @@ class Site extends TimberSite
                 '@context' => 'https://schema.org',
                 '@graph'   => $graph,
             ],
-            JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+            JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
         ) . '</script>' . "\n";
+    }
+
+    /**
+     * Titles from get_the_title()/get_the_archive_title() carry HTML entities;
+     * normalize to plain text here so Twig |e escapes exactly once at output.
+     */
+    private function plainText(string $html): string
+    {
+        return html_entity_decode(wp_strip_all_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
     }
 
     /**
@@ -335,7 +334,7 @@ class Site extends TimberSite
 
                 if ($postsPageId > 0) {
                     $crumbs[] = [
-                        'title' => (string) get_the_title($postsPageId),
+                        'title' => $this->plainText((string) get_the_title($postsPageId)),
                         'url'   => (string) get_permalink($postsPageId),
                     ];
                 } else {
@@ -348,7 +347,7 @@ class Site extends TimberSite
             }
 
             $crumbs[] = [
-                'title' => (string) get_the_title(),
+                'title' => $this->plainText((string) get_the_title()),
                 'url'   => null,
             ];
 
@@ -358,7 +357,7 @@ class Site extends TimberSite
         if (is_home()) {
             $postsPageId = (int) get_option('page_for_posts');
             $crumbs[] = [
-                'title' => $postsPageId > 0 ? (string) get_the_title($postsPageId) : __('Blog', 'canopy'),
+                'title' => $postsPageId > 0 ? $this->plainText((string) get_the_title($postsPageId)) : __('Blog', 'canopy'),
                 'url'   => null,
             ];
 
@@ -367,7 +366,7 @@ class Site extends TimberSite
 
         if (is_archive()) {
             $crumbs[] = [
-                'title' => wp_strip_all_tags(get_the_archive_title()),
+                'title' => $this->plainText(get_the_archive_title()),
                 'url'   => null,
             ];
         }
@@ -385,7 +384,7 @@ class Site extends TimberSite
         $context['footer_menu'] = Timber::get_menu('footer_navigation');
 
         $context['body_class'] = implode(' ', get_body_class());
-        $context['archive_title'] = wp_strip_all_tags(get_the_archive_title());
+        $context['archive_title'] = $this->plainText(get_the_archive_title());
         $context['search_query'] = get_search_query(false);
         $context['crumbs'] = $this->breadcrumbs();
 
@@ -446,17 +445,6 @@ class Site extends TimberSite
         }
 
         return $options;
-    }
-
-    /**
-     * Native sitemaps are forced off, so robots.txt needs no Sitemap line.
-     *
-     * @param string $output
-     * @param mixed $public
-     */
-    public function updateRobotsTxt(string $output, mixed $public): string
-    {
-        return $output;
     }
 
     public function mailFrom(): string

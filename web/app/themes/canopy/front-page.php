@@ -6,8 +6,6 @@
  * (`index.twig`) in that mode; static front page keeps its hero template.
  *
  * @package canopy
- * @author  Agência Upgrade <contato@agenciaupgrade.com.br>
- * @link    https://agenciaupgrade.com.br
  */
 
 use Timber\Timber;

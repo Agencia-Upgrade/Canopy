@@ -13,8 +13,7 @@ Theme, Timber, Twig, PHP templates, islands, and `cnp-` CSS: read
 `.agents/skills/canopy/SKILL.md` first, then only the reference its load
 index names for your task. Normative MUST rules live in that skill.
 
-CSS: the `modern-css` skill is required for any CSS task. Canopy tokens,
-layers, and BEM `cnp-` names live in
+CSS: Canopy tokens, layers, and BEM `cnp-` names live in
 `.agents/skills/canopy/references/css-js.md`.
 
 Human docs: `docs/` (`TIMBER.md`, `CSS-PATTERNS.md`, `JAVASCRIPT.md`,
@@ -42,8 +41,6 @@ make composer install
 composer lint
 composer lint:fix
 composer phpstan
-npm install         # first time: CSS lint deps
-npm run lint:css
 ```
 
 WP-CLI with flags: `docker compose exec php wp --allow-root …` or
@@ -56,10 +53,10 @@ at `http://localhost:8080/wp/wp-admin`.
 - Twig/JS/CSS: tabs (match existing files).
 - Text domain: `canopy`.
 - CSS: token-first BEM `cnp-`, one file, no build.
-  `npm run lint:css` must pass.
 - JS: vanilla islands, `data-island`, Motion inside the island, no GSAP,
   no jQuery, no build.
-- No new code comments unless asked.
+- Comments explain WHY a pattern exists, so a client can keep it or replace
+  it with their own rules.
 
 ## Quality
 

@@ -39,5 +39,5 @@ uncommented.
 - Deploys change the homepage: front-page TTL is 7 days, so
   purge it after each deploy (plugin UI or `wp litespeed-purge`).
 - Logged-in pages cache separately with a 30-minute TTL.
-- Browser cache TTL is 1 year for fonts and static assets;
-  filename-hashed builds bust it automatically.
+- Browser cache TTL is 1 year for fonts and static assets.
+  Enqueued files carry `filemtime()` versions; the deploy purge covers the rest.

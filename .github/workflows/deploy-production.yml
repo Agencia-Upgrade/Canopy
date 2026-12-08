@@ -1,5 +1,4 @@
 name: Deploy to Production
-# Agência Upgrade — https://agenciaupgrade.com.br
 
 on:
   push:
