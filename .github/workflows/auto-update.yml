@@ -68,13 +68,15 @@ jobs:
           git add composer.lock
           git commit -m "chore: update dependencies" || exit 0
           git push --force-with-lease origin chore/auto-update-dependencies
-          if ! out=$(gh pr create --title "chore: update dependencies" \
+          if out=$(gh pr create --title "chore: update dependencies" \
             --body "Automated dependency update. Merging to main runs CI; production deploys from main." 2>&1); then
             echo "$out"
-            case "$out" in
-              *"already exists"*) echo "Update pull request already exists." ;;
-              *) echo "Pull request creation failed." >&2; exit 1 ;;
-            esac
+          elif [ -n "$(gh pr list --head chore/auto-update-dependencies --json number --jq '.[].number')" ]; then
+            echo "Update pull request already exists."
+          else
+            echo "$out"
+            echo "Pull request creation failed." >&2
+            exit 1
           fi
 
       - name: Hold major WordPress updates for review
