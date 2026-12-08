@@ -30,8 +30,8 @@ Follow the theme when a doc snippet disagrees. Product issues are listed in
 - There is no `home.php`. A static front + posts page uses `index.twig`.
 - `single.php` / `archive.php` catch CPTs until you add `single-{type}` /
   `archive-{type}`.
-- Every shipped PHP file is a selectable page template because of
-  `Template Name:`.
+- No shipped PHP file is a selectable page template: none has a
+  `Template Name:` header.
 
 ## Data and APIs
 

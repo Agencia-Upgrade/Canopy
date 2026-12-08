@@ -127,9 +127,10 @@ export default function reveal(el) {
 - `data-island-src` is optional and must be same-origin under `islands/`.
 - Host calls the island **then** strips `data-island`. Import errors also
   strip it so content is never stuck at `opacity: 0`.
-- `html.js` (tiny inline in `head.twig`) + `@media (prefers-reduced-motion:
-  no-preference)` hide `.cnp-reveal[data-island="reveal"]` only when JS ran.
-  No JS → content stays visible. Motion is not downloaded.
+- The inline script in `head.twig` adds a `js` class to `<html>`; `@media
+  (prefers-reduced-motion: no-preference)` hides
+  `.cnp-reveal[data-island="reveal"]` only then. No JS → content stays
+  visible. Motion is not downloaded.
 - Motion (`motion.dev`) is imported **inside** `islands/reveal.js`, version-pinned:
 
   `https://cdn.jsdelivr.net/npm/motion@12.40.0/+esm`
@@ -139,7 +140,6 @@ export default function reveal(el) {
   extract step; inline JS would duplicate, break `document.currentScript` in
   modules, and fight CSP.
 - Do not enqueue island files separately.
-- `head.twig` preconnects `https://cdn.jsdelivr.net`.
 - Vanilla JS. No jQuery, no transpile.
 
 Shipped Motion island: `views/components/reveal.twig` + `islands/reveal.js`.

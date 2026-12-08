@@ -101,8 +101,8 @@ Render-tree order (Twig and `@scope` in `main.css` use this list):
 Missing on purpose: `author.php`, `category.php`, `tag.php`, `taxonomy.php`,
 `comments.php`, `header.php`, `footer.php`, `sidebar.php`.
 
-Every shipped PHP template has a `Template Name:` header, so WordPress lists
-them as selectable page templates.
+No shipped PHP file has a `Template Name:` header: they are hierarchy
+fallbacks only, never selectable page templates.
 
 `base.twig` includes `partials/head.twig`, skip link, `partials/header.twig`,
 `<main id="main" class="cnp-main">` + `{% block content %}`, `partials/footer.twig`.
@@ -117,22 +117,23 @@ from `wp_enqueue_*`, not Twig.
 | `init` | `registerPostTypes` | empty stub |
 | `init` | `registerTaxonomies` | empty stub |
 | `wp_enqueue_scripts` | `enqueueAssets` | `main.css` + `site.js` module, `filemtime` versions |
-| `wp_enqueue_scripts` 20 | `dequeueBlockStyles` | drop Gutenberg frontend CSS |
+| `wp_enqueue_scripts` 100 | `dequeueBlockStyles` | drop Gutenberg frontend CSS |
+| `after_setup_theme` | `cleanFrontend` | remove unused core styles, emoji, generator, discovery links |
+| `wp_head` 1, 2, 5 | `addMetaDescription`, `addNoindexTags`, `printSchema` | meta description, noindex, JSON-LD schema |
 | `customize_register` | `customizeRegister` | empty stub |
 | `wp_head` 2 | `addNoindexTags` | noindex on search, 404, paged non-singular |
 | `timber/context` | `addToContext` | menus + archive/search helpers |
 | `timber/twig/filters` | `addFiltersToTwig` | `excerpt` |
 | `timber/twig/functions` | `addFunctionsToTwig` | `get_theme_mod` + gettext |
 | `timber/twig/environment/options` | `updateTwigEnvironmentOptions` | debug auto_reload vs `cache/twig` |
-| `robots_txt` | `updateRobotsTxt` | Sitemap line on live hosts, only if sitemaps enabled |
-| `wp_sitemaps_enabled` | `__return_false` | native sitemaps off |
+| `wp_sitemaps_enabled` | `__return_false` | native sitemaps off (core `robots.txt` then omits the Sitemap line) |
 | `wp_mail_from` / `from_name` / `phpmailer_init` | mail + SMTP | `getenv('SMTP_*')` |
 
 Menus registered: `primary_navigation` → Twig `menu`, `footer_navigation` →
 `footer_menu`.
 
 Twig cache: `WP_DEBUG` true → `auto_reload`; else
-`web/app/themes/canopy/cache/twig` (gitignored). Deploy clears it with
+`web/app/cache/twig` (gitignored). Deploy clears it with
 `Timber\Cache\Cleaner::clear_cache_timber()`.
 
 ## Context keys
@@ -152,8 +153,10 @@ From `Site::addToContext()` (always): `menu`, `footer_menu`, `body_class`
 (overwrite), `archive_title`, `search_query`, `crumbs`. Search also gets
 `found_posts` from `search.php`.
 
-Shipped PHP templates do not add extra keys. Use `$context['…']` or
-`Timber::context(['…' => …])` for page-specific data.
+Only `search.php` (`found_posts`) and `single.php` (`terms`) add keys;
+`front-page.php` unsets `post` when Reading shows latest posts. Anything else
+page-specific goes in `$context['…']` or `Timber::context(['…' => …])`,
+never in `addToContext()`.
 
 ## Bedrock paths
 
