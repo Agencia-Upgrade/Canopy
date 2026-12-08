@@ -108,6 +108,7 @@ class Site extends TimberSite
     /** Gutenberg, emoji, generator, and discovery links this theme does not use. */
     public function cleanFrontend(): void
     {
+        // Core registers these hooks before the theme loads, so removal here works.
         remove_action('wp_enqueue_scripts', 'wp_enqueue_global_styles', 1);
         remove_action('wp_footer', 'wp_enqueue_global_styles', 1);
         remove_action('wp_enqueue_scripts', 'wp_enqueue_classic_theme_styles', 1);
@@ -441,6 +442,7 @@ class Site extends TimberSite
             $options['auto_reload'] = true;
         } else {
             $options['cache'] = WP_CONTENT_DIR . '/cache/twig';
+            $options['auto_reload'] = false;
         }
 
         return $options;
