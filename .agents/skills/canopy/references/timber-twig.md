@@ -4,13 +4,10 @@ Canopy delta-map for Timber 2.5 + Twig 3 ([full API](https://timber.github.io/do
 
 ## Context
 
-`Timber::context()` merges global cache, `timber/context`
-(`Site::addToContext`), template keys, then `$extra`. Register the hook
-before the first call; never put page queries or `posts` in
-`addToContext()`. Outside the main render use
-`Timber::context_global()`; view dir defaults to `views/`
-([context](https://timber.github.io/docs/v2/guides/context) ·
-[locations](https://timber.github.io/docs/v2/guides/template-locations)).
+`Timber::context()` merges global cache, `timber/context`, template keys, then
+`$extra` (register the hook before the first call; never page queries or `posts`
+in `addToContext()`). Outside the main render: `Timber::context_global()`
+([context](https://timber.github.io/docs/v2/guides/context)); view dir is `views/` ([locations](https://timber.github.io/docs/v2/guides/template-locations)).
 
 ## Twig layout
 
@@ -18,9 +15,8 @@ Templates extend `layouts/base.twig`, fill `content`. Prefer `include()` with
 explicit context ([upstream](https://timber.github.io/docs/v2/guides/twig)); slots via
 `embed`+blocks (`reveal.twig`). Paths are relative to `views/`.
 
-Gettext on Twig (`canopy` domain); prefer return-only fns (echoing `_e` is
-yield-dependent). WP calls via `function()`; debug with `dump()` + `WP_DEBUG`
-([guide](https://timber.github.io/docs/v2/guides/debugging)).
+Gettext on Twig (`canopy` domain); prefer return-only fns. WP calls via `function()`;
+debug with `dump()` + `WP_DEBUG` ([guide](https://timber.github.io/docs/v2/guides/debugging)).
 
 ## Objects in Twig
 
@@ -62,10 +58,9 @@ Intentional override of Timber's built-in `excerpt` filter — do not
 "fix" it back. Lists use `post.excerpt` (property); the filter is unused
 in shipped templates. Canopy also adds `get_theme_mod` plus gettext
 (`__`, `_x`, `_n`, `esc_html__`, `esc_attr__`); placeholders via `|format`
-(`{{ __('Posted on %s')|format(date) }}`). Also useful: `resize`, `retina`,
-`wpautop`, `time_ago`, `truncate`. No full-render caching
-([performance](https://timber.github.io/docs/v2/guides/performance)); `render_twig_block()`
-rejected for `embed`.
+(`{{ __('Posted on %s', 'canopy')|format(post.date|date('F j, Y')) }}`).
+No full-render caching ([performance](https://timber.github.io/docs/v2/guides/performance));
+`render_twig_block()` rejected for `embed`.
 
 ## Timber 1 bans
 

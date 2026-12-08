@@ -61,11 +61,7 @@ Auth only when both `SMTP_USER` and `SMTP_PASS` are set.
 | `wp_enqueue_scripts` | `enqueueAssets`, `dequeueBlockStyles` |
 | `wp_head` | meta description, noindex, JSON-LD schema |
 | `timber/*` (`context`, `twig/filters|functions`) | `addToContext`, `excerpt`, `get_theme_mod` |
-| `wp_sitemaps_enabled` | off (`__return_false`) |
-
-Twig cache: `WP_DEBUG` → `auto_reload`, else `web/app/cache/twig`
-(clear on deploy with `Timber\Cache\Cleaner::clear_cache_timber()`).
 
 ## Quality
 
-Same verify as SKILL.md; `filemtime()` versions sit behind a `file_exists` guard.
+Same verify as SKILL.md (deploy clears Twig cache via `Timber\Cache\Cleaner::clear_cache_timber()`).

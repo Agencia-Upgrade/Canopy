@@ -15,9 +15,8 @@ Theme beats docs; product issues live in `docs/KNOWN-ISSUES.md`.
 
 ## Hierarchy
 
-- `front-page.php` always wins the site front. It unsets `post` when
-  Reading shows latest posts, so the first loop post never dumps under
-  the hero. No `home.php`: the posts page uses `index.twig`.
+- `front-page.php` always wins the site front (unsets `post` when Reading shows
+  latest posts). No `home.php`: the posts page uses `index.twig`.
 - `single.php` / `archive.php` catch CPTs until type-specific files exist. No
   `Template Name:` header ships — hierarchy files are never page templates.
 

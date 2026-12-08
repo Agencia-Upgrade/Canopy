@@ -18,10 +18,9 @@ Canopy CSS rule set (tokens live in `assets/styles/main.css`; human map:
   include `rem` (never bare `cqi`); ranged queries must not overlap.
 - Motion only inside `@media (prefers-reduced-motion: no-preference)`.
 
-Flat `views/` only: no Atomic Design folders, no `@atoms`, no Symfony UX
-components, no macros-for-a-design-system (`include` / `embed` / macros
-in `_macros.twig` instead). New block: Twig in `components/`, BEM
-`cnp-<name>`, `@scope` in `@layer components`, tokens only, no hex.
+Flat `views/` only: no Atomic Design, no `@atoms`, no Symfony UX, no macros-for-a-design-system
+(`include`/`embed`/`_macros.twig`). New block: `components/` Twig, BEM `cnp-<name>`,
+`@scope` in `@layer components`, tokens only, no hex.
 
 Islands: `site.js` is a host — `data-island="reveal"` loads `islands/reveal.js`
 (default export, `rootMargin 100px`, eager above the fold, same-origin src,

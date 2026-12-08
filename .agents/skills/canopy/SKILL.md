@@ -15,7 +15,7 @@ Project-wide rules live in `AGENTS.md`.
 
 ## Load index
 
-Read only the file that matches the task. Paths are relative to this skill.
+Read only the matching file (paths relative to this skill).
 
 | Task | Read |
 |---|---|
@@ -24,24 +24,18 @@ Read only the file that matches the task. Paths are relative to this skill.
 | `main.css` tokens/BEM/`@scope`, islands, Motion vs GSAP | [references/css-js.md](references/css-js.md) |
 | Docs vs code, hierarchy traps | [references/gotchas.md](references/gotchas.md) |
 
-Known product/doc issues (not this skill): `docs/KNOWN-ISSUES.md`.
-
 ## Boot
 
 `web/index.php` loads only `wp/wp-blog-header.php`; `web/wp-config.php` ends
 in literal `wp-settings.php`. Boot: `Timber::init()` then `new Canopy\Site()`;
-view dir `views/`; `Canopy\` → `src/`. Register `timber/context` before the
-first `Timber::context()` in the request.
+view dir `views/`; `Canopy\` → `src/`. Register `timber/context` before the first call.
 
 ## Hard rules
 
-- Never `new Timber\Post/Menu/Term/User` (protected constructors); use
-  `Timber::get_post()`, `get_posts()`, `get_menu()`, `get_term()`.
-- PHP templates stay thin: `Timber::context()` → optional extras →
-  `Timber::render('templates/<name>.twig', $context)`.
+- Never `new Timber\Post/Menu/Term/User`; use `Timber::get_post()`, `get_posts()`, `get_menu()`, `get_term()`.
+- PHP stays thin: `Timber::context()` → extras → `Timber::render(...)`.
 - Query in PHP. Never call `get_posts` / `Timber.get_posts` inside a Twig loop.
-- Pagination is `posts.pagination` + `partials/pagination.twig`; never
-  `Timber::get_pagination()` or `$context['pagination']`.
+- Pagination is `posts.pagination` + `partials/pagination.twig`; never `Timber::get_pagination()`.
 - `Canopy\Site` is the hook class. Twig `{{ site }}` is a different
   `Timber\Site` from `Timber::context()`. Put globals in `addToContext()`.
 - Timber's Twig `autoescape` default is off. Use `|raw` only on WordPress-sanitized
@@ -49,7 +43,7 @@ first `Timber::context()` in the request.
 - CSS in `assets/styles/main.css` only: BEM `cnp-`, `@layer` order, `@scope`
   fence, `oklch`/`light-dark`, logical props, `clamp()` middle `rem + cqi`.
 - JS is islands (`islands/<name>.js` + `data-island`); `site.js` is a host,
-  no `<script>` in Twig, Motion only in `islands/reveal.js`. No GSAP/build.
+  no `<script>` in Twig, Motion only in `islands/reveal.js`. No GSAP/jQuery/build.
 - Frontend block CSS is singular-only; never rely on it on home/archives/search.
 
 ## Recipes
@@ -58,16 +52,10 @@ first `Timber::context()` in the request.
 
 1. Add a hierarchy PHP file (or `page-{slug}.php` / dedicated `Template Name:`
    file); never overload `index.php` / `404.php` as page templates.
-2. Render `views/templates/<name>.twig`: extend `layouts/base.twig`, fill `content`.
+2. Render `views/templates/<name>.twig`: extend `layouts/base.twig`, fill `content`
+   (two-call shape: [php.md](references/php.md)).
 3. `cnp-<block>` BEM + `@scope` in `@layer components`, in render-tree order.
    Extra data: `$context['x'] = …`, or `Timber::context(['x' => …])`.
-
-```php
-use Timber\Timber;
-
-$context = Timber::context();
-Timber::render('templates/page.twig', $context);
-```
 
 ### CPT
 
