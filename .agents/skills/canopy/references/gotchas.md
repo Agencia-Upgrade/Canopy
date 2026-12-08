@@ -57,7 +57,9 @@ Follow the theme when a doc snippet disagrees. Product issues are listed in
   and search stay without block CSS. `global-styles` (the `--wp--preset`
   dump), emoji, generator, and RSD stay off everywhere. Dequeue alone is
   not enough — WP re-prints global-styles from `wp_enqueue_global_styles`.
-- `filemtime()` assumes `main.css` and `site.js` exist.
+- `enqueueAssets()` version-stamps with `filemtime()` behind a `file_exists`
+  guard (falls back to `null`). Deleting `main.css` or `site.js` still breaks
+  the frontend.
 - Twig file cache is production-only (`WP_DEBUG` off). Development uses
   `auto_reload`.
 - Island hydrate strips `data-island`. Style the BEM class.
