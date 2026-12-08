@@ -1,5 +1,4 @@
 # Canopy — Makefile
-# Agência Upgrade — https://agenciaupgrade.com.br
 
 .PHONY: up down build rebuild bash composer wp logs ps setup
 
