@@ -27,7 +27,7 @@ needed for mostly-static WordPress pages.
 
 Alpine.js is a reasonable opt-in for interactive UIs: add it without a
 build via an ESM CDN import inside the island that needs it, or pin a local
-copy under `assets/vendor/` (see [JAVASCRIPT.md](./JAVASCRIPT.md)).
+copy under `assets/vendor/` (see [THEME.md](./THEME.md)).
 
 ## Motion is optional
 

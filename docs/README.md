@@ -8,8 +8,7 @@ Guides for Canopy developers.
 |---|---|
 | [OPINIONS.md](./OPINIONS.md) | Why Timber v2, PER-CS, no-build CSS, vanilla islands |
 | [TIMBER.md](./TIMBER.md) | Canopy's Timber v2 deltas (context keys, pagination, filters, escaping) |
-| [CSS-PATTERNS.md](./CSS-PATTERNS.md) | Token-first CSS: `@layer`, `@scope`, BEM `cnp-` |
-| [JAVASCRIPT.md](./JAVASCRIPT.md) | Islands contract, adding a library without a build |
+| [THEME.md](./THEME.md) | Components contract, token-first CSS, islands |
 | [DEPLOYMENT.md](./DEPLOYMENT.md) | Push flow, `.env`, verify, rollback |
 | [LITESPEED.md](./LITESPEED.md) | LiteSpeed server caching |
 | [KNOWN-ISSUES.md](./KNOWN-ISSUES.md) | Issues fixed or deferred, with status |
