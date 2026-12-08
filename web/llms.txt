@@ -10,6 +10,7 @@ Canopy is the theme and boilerplate agencies fork to ship WordPress sites. PHP q
 - Search: /?s={query}
 - Theme source (repo path, not a site URL): web/app/themes/canopy/
 - Docs (repo paths, not site URLs): README.md, docs/, AGENTS.md
+- Theme contract (components, CSS, islands): docs/THEME.md; Timber deltas: docs/TIMBER.md
 
 Who it is for: product and marketing sites that a team will fork and edit — rename the site, edit pages in WordPress, recolor tokens, add Twig blocks.
 

@@ -60,9 +60,8 @@ PHP queries, Twig renders. Templates use `Timber::context()` +
 `posts.pagination` + `partials/pagination.twig`. See `docs/TIMBER.md`.
 
 CSS is token-first BEM (`cnp-*`) with `@layer`/`@scope` in one file.
-See `docs/CSS-PATTERNS.md`. JS islands load on demand via dynamic
-`import()` when their `data-island` markup scrolls into view.
-See `docs/JAVASCRIPT.md`.
+JS islands load on demand via dynamic `import()` when their
+`data-island` markup scrolls into view. See `docs/THEME.md`.
 
 ## Standards
 
