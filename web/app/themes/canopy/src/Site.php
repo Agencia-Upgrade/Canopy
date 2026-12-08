@@ -34,7 +34,6 @@ class Site extends TimberSite
         add_filter('timber/twig/filters', [$this, 'addFiltersToTwig']);
         add_filter('timber/twig/functions', [$this, 'addFunctionsToTwig']);
         add_filter('timber/twig/environment/options', [$this, 'updateTwigEnvironmentOptions']);
-        add_filter('robots_txt', [$this, 'updateRobotsTxt'], 10, 2);
         add_filter('wp_sitemaps_enabled', '__return_false');
         add_filter('wp_mail_from', [$this, 'mailFrom']);
         add_filter('wp_mail_from_name', [$this, 'mailFromName']);
@@ -104,14 +103,15 @@ class Site extends TimberSite
     /** Gutenberg, emoji, generator, and discovery links this theme does not use. */
     public function cleanFrontend(): void
     {
-        // Core registers these hooks before the theme loads, so removal here works.
-        remove_action('wp_enqueue_scripts', 'wp_enqueue_global_styles', 1);
+        // Core hooks these on wp_enqueue_scripts at priority 10 but re-prints
+        // global/stored styles on wp_footer at priority 1: match each site.
+        remove_action('wp_enqueue_scripts', 'wp_enqueue_global_styles', 10);
         remove_action('wp_footer', 'wp_enqueue_global_styles', 1);
-        remove_action('wp_enqueue_scripts', 'wp_enqueue_classic_theme_styles', 1);
-        remove_action('wp_enqueue_scripts', 'wp_enqueue_stored_styles', 1);
+        remove_action('wp_enqueue_scripts', 'wp_enqueue_classic_theme_styles', 10);
+        remove_action('wp_enqueue_scripts', 'wp_enqueue_stored_styles', 10);
         remove_action('wp_footer', 'wp_enqueue_stored_styles', 1);
         remove_action('wp_body_open', 'wp_global_styles_render_svg_filters');
-        remove_action('wp_enqueue_scripts', 'wp_enqueue_img_auto_sizes_contain_css_fix');
+        remove_action('wp_head', 'wp_enqueue_img_auto_sizes_contain_css_fix', 0);
 
         remove_action('wp_head', 'print_emoji_detection_script', 7);
         remove_action('wp_print_styles', 'print_emoji_styles');
@@ -288,6 +288,15 @@ class Site extends TimberSite
     }
 
     /**
+     * get_the_archive_title() returns entities (e.g. &amp;); decode after
+     * stripping so Twig |e escapes exactly once.
+     */
+    private function plainArchiveTitle(): string
+    {
+        return html_entity_decode(wp_strip_all_tags(get_the_archive_title()), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    }
+
+    /**
      * @return list<array{title: string, url: string|null}>
      */
     private function breadcrumbs(): array
@@ -361,7 +370,7 @@ class Site extends TimberSite
 
         if (is_archive()) {
             $crumbs[] = [
-                'title' => wp_strip_all_tags(get_the_archive_title()),
+                'title' => $this->plainArchiveTitle(),
                 'url'   => null,
             ];
         }
@@ -379,7 +388,7 @@ class Site extends TimberSite
         $context['footer_menu'] = Timber::get_menu('footer_navigation');
 
         $context['body_class'] = implode(' ', get_body_class());
-        $context['archive_title'] = wp_strip_all_tags(get_the_archive_title());
+        $context['archive_title'] = $this->plainArchiveTitle();
         $context['search_query'] = get_search_query(false);
         $context['crumbs'] = $this->breadcrumbs();
 
@@ -440,17 +449,6 @@ class Site extends TimberSite
         }
 
         return $options;
-    }
-
-    /**
-     * Native sitemaps are forced off, so robots.txt needs no Sitemap line.
-     *
-     * @param string $output
-     * @param mixed $public
-     */
-    public function updateRobotsTxt(string $output, mixed $public): string
-    {
-        return $output;
     }
 
     public function mailFrom(): string
