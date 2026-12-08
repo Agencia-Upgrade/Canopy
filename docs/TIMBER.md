@@ -19,6 +19,9 @@ $context['posts'] = Timber::get_posts([
 Timber::render('templates/archive.twig', $context);
 ```
 
+Always pass `paged`; without it pagination breaks
+([pagination guide](https://timber.github.io/docs/v2/guides/pagination)).
+
 ## Context keys
 
 `timber/context` (`Site::addToContext()`) adds these globals:
@@ -59,14 +62,30 @@ One filter in `Site::addFiltersToTwig()`:
 {{ post.content|excerpt(30) }}
 ```
 
+Intentional override: this replaces Timber's built-in `excerpt` filter
+with `wp_trim_words`. Do not "fix" it back. Lists use the `post.excerpt`
+property; the filter is unused in shipped templates.
+
 Functions in `Site::addFunctionsToTwig()`: `get_theme_mod` plus the gettext
-family (`__`, `_x`, `_n`, `esc_html__`, `esc_attr__`) for
-translatable strings.
+family (`__`, `_x`, `_n`, `esc_html__`, `esc_attr__`). Placeholders use
+`|format`:
+
+```twig
+{{ __('Posted on %s', 'canopy')|format(post.date|date('F j, Y')) }}
+```
 
 ## Escaping
 
-Twig does not autoescape (Timber default is off). Escape everything
-explicitly; raw HTML only for sanitized post content:
+Twig does not autoescape (Timber default is off). Escape late; raw HTML
+only for sanitized post content:
+
+| Need | Write |
+|---|---|
+| URL | `{{ post.link\|e('esc_url') }}` |
+| HTML attribute | `{{ value\|e('esc_attr') }}` |
+| HTML body text | `{{ value\|e('esc_html') }}` |
+| Inline script string | `{{ value\|e('esc_js') }}` |
+| Post HTML | `{{ post.content\|raw }}` |
 
 ```twig
 <a href="{{ post.link|e('esc_url') }}">{{ post.title }}</a>
@@ -82,5 +101,5 @@ explicitly; raw HTML only for sanitized post content:
 
 ## Related
 
-- [JAVASCRIPT.md](./JAVASCRIPT.md) — islands
-- [CSS-PATTERNS.md](./CSS-PATTERNS.md) — tokens, `@layer`, BEM
+- [THEME.md](./THEME.md) — components, CSS, islands
+- [OPINIONS.md](./OPINIONS.md) — why Timber v2

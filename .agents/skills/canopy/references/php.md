@@ -1,14 +1,5 @@
 # PHP
 
-## Contents
-
-- Template contract
-- Context extras
-- CPT and taxonomies
-- Filters, functions, Customizer
-- SMTP
-- Quality
-
 ## Template contract
 
 Every hierarchy file is the same two calls. Only the Twig path changes.
@@ -20,108 +11,54 @@ $context = Timber::context();
 Timber::render('templates/page.twig', $context);
 ```
 
-PHP files live in the theme root. Twig lives under `views/`. A new view is a
-PHP + Twig pair, not Twig alone (WordPress will not find a Twig file).
-
-`Template Name:` in the PHP header makes WordPress list the file as a page
-template. Use a dedicated file for real custom page templates. Do not assign
-`index.php` or `404.php` to a page.
-
-Namespace for new classes: `Canopy\` in `src/`. Methods camelCase; hook names
-snake_case. Indent PHP with 4 spaces (PER-CS via Pint). Text domain: `canopy`.
+PHP+Twig pair in theme root/`views/` (`Canopy\` in `src/`). `Template Name:` = selectable page template; hierarchy fallbacks stay header-free.
 
 ## Context extras
 
-Global (every view): `Site::addToContext()`.
-
-This request only:
+Global (every view): `Site::addToContext()`. This request only:
 
 ```php
 $context = Timber::context();
-$context['related'] = Timber::get_posts([
-    'post_type' => 'post',
-    'posts_per_page' => 3,
-    'post__not_in' => [get_the_ID()],
-]);
+$context['related'] = Timber::get_posts(['post_type' => 'post', 'posts_per_page' => 3]);
 Timber::render('templates/single.twig', $context);
 ```
 
-Or merge into the call: `Timber::context(['related' => $posts])`.
-
-Do not add page-specific queries to `addToContext()`.
+Or merge: `Timber::context(['related' => $posts])`. Never page queries in `addToContext()`.
 
 ## CPT and taxonomies
 
-Register on `init` inside `Site::registerPostTypes()` /
-`registerTaxonomies()`, priority 10 or lower so Timber can query the type.
-
-```php
-register_post_type('portfolio', [
-    'labels' => [
-        'name' => __('Portfolio', 'canopy'),
-        'singular_name' => __('Portfolio Item', 'canopy'),
-    ],
-    'public' => true,
-    'has_archive' => true,
-    'rewrite' => ['slug' => 'portfolio'],
-    'supports' => ['title', 'editor', 'thumbnail'],
-    'show_in_rest' => true,
-]);
-```
-
-Then add `single-portfolio.php` + `views/templates/single-portfolio.twig`
-(and `archive-portfolio.php` if the archive layout differs).
-
-After new rewrites: `wp rewrite flush`.
+Register on `init` in `Site::registerPostTypes()` / `registerTaxonomies()`, priority ≤ 10.
+Add `single-{cpt}.php` + Twig (and archive pair when the layout differs); custom classes via `timber/post/classmap` ([guide](https://timber.github.io/docs/v2/guides/class-maps)).
 
 ## Filters, functions, Customizer
 
 ```php
 $filters['name'] = ['callable' => $callable];
-$functions['name'] = ['callable' => $callable];
+$functions['name'] = ['callable' => $callable]; // e.g. `get_theme_mod`, read as `{{ get_theme_mod('key') }}`
 ```
-
-Passing a PHP function name string matches the theme (`'get_theme_mod'`).
-
-Customizer controls go in `customizeRegister()`. Read them in Twig with
-`{{ get_theme_mod('key') }}`. The Customizer stub is empty.
-
-POT from templates: `wp i18n make-pot`.
 
 ## SMTP
 
-`Site::configureSMTP()` uses `getenv()`, not `Env\env()`, so host-injected
-secrets work. If `SMTP_HOST` is empty, PHPMailer is left alone and mail goes
-through PHP `mail()` / `sendmail_path` (in Docker: msmtp to `mailpit:1025`).
+SMTP uses `getenv()`; empty host falls back to PHP `mail()`. Dev vs production:
 
-| Env | Default in code |
+| Env | Dev | Production (code default) |
+|---|---|---|
+| `SMTP_HOST` | `mailpit` | required to enable |
+| `SMTP_PORT` | `1025` | `587` |
+| `SMTP_ENCRYPTION` | `none` | `tls` |
+
+Auth only when both `SMTP_USER` and `SMTP_PASS` are set.
+
+## Hooks (selection)
+
+| Hook | Role |
 |---|---|
-| `SMTP_HOST` | required to enable |
-| `SMTP_PORT` | `587` |
-| `SMTP_ENCRYPTION` | `tls`; `none` disables TLS and AutoTLS |
-| `SMTP_USER` + `SMTP_PASS` | auth only if both set |
-| `SMTP_FROM` | `noreply@{home host}` |
-| `SMTP_FROM_NAME` | `get_bloginfo('name')` |
-
-`.env.example` ships Mailpit dev defaults (`mailpit` / `1025` / `none`).
-Production typically uses `587` / `tls`, which are also the code defaults
-when the vars are unset.
+| `after_setup_theme` | `themeSupports`, `cleanFrontend` |
+| `init` | `registerPostTypes`, `registerTaxonomies` |
+| `wp_enqueue_scripts` | `enqueueAssets`, `dequeueBlockStyles` |
+| `wp_head` | meta description, noindex, JSON-LD schema |
+| `timber/*` (`context`, `twig/filters|functions`) | `addToContext`, `excerpt`, `get_theme_mod` |
 
 ## Quality
 
-`phpstan.neon` analyses only:
-
-- `web/app/themes/canopy/src`
-- `functions.php` and the seven hierarchy PHP files
-
-Twig, CSS, JS, `config/`, and plugins are out of scope.
-
-```bash
-composer lint
-composer lint:fix
-composer phpstan
-```
-
-`filemtime()` in `enqueueAssets()` sits behind a `file_exists` guard and falls
-back to `null`. Deleting `main.css` or `site.js` still breaks the frontend,
-so do not delete them.
+Same verify as SKILL.md (deploy clears Twig cache via `Timber\Cache\Cleaner::clear_cache_timber()`).

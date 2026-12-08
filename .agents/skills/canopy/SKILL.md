@@ -10,145 +10,100 @@ license: MIT
 
 # Canopy
 
-Self-contained skill for this repository. Theme code is the source of truth.
-When `docs/TIMBER.md` or examples in other docs disagree with the theme, follow
-the theme. Project-wide rules live in `AGENTS.md`.
+Theme code is the source of truth; theme beats skill, docs, and examples.
+Project-wide rules live in `AGENTS.md`.
 
 ## Load index
 
-Read only the file that matches the task. Paths are relative to this skill.
+Read only the matching file (paths relative to this skill).
 
 | Task | Read |
 |---|---|
-| Boot, Bedrock paths, `Site.php` hooks, context keys, view map | [references/architecture.md](references/architecture.md) |
 | Timber 2 / Twig API, escaping, pagination, queries, Timber 1 bans | [references/timber-twig.md](references/timber-twig.md) |
 | PHP templates, CPT/tax, filters, SMTP, PHPStan | [references/php.md](references/php.md) |
 | `main.css` tokens/BEM/`@scope`, islands, Motion vs GSAP | [references/css-js.md](references/css-js.md) |
 | Docs vs code, hierarchy traps | [references/gotchas.md](references/gotchas.md) |
 
-Known product/doc issues (not this skill): `docs/KNOWN-ISSUES.md`.
+## Boot
+
+`web/index.php` loads only `web/wp/wp-blog-header.php`; `web/wp-config.php` ends in literal `wp-settings.php`.
+Boot: `Timber::init()` + `new Canopy\Site()`; `views/` default; `Canopy\` → `src/`; `timber/context` before the first call.
 
 ## Hard rules
 
-- Call `Timber::init()` then `new Canopy\Site()` from `functions.php`. Do not
-  instantiate `Timber\Post`, `Timber\Menu`, `Timber\Term`, or `Timber\User`
-  (`__construct` is protected). Use `Timber::get_post()`, `get_posts()`,
-  `get_menu()`, `get_term()`.
-- PHP templates stay thin: `Timber::context()` → optional extras →
-  `Timber::render('templates/<name>.twig', $context)`.
+- Never `new Timber\Post/Menu/Term/User`; use `Timber::get_post()`, `get_posts()`, `get_menu()`, `get_term()`.
+- PHP stays thin: `Timber::context()` → extras → `Timber::render(...)`.
 - Query in PHP. Never call `get_posts` / `Timber.get_posts` inside a Twig loop.
-- Pagination is `posts.pagination` plus `partials/pagination.twig`. Do not use
-  `Timber::get_pagination()` or a separate `$context['pagination']`.
+- Pagination is `posts.pagination` + `partials/pagination.twig`; never `Timber::get_pagination()`.
 - `Canopy\Site` is the hook class. Twig `{{ site }}` is a different
   `Timber\Site` from `Timber::context()`. Put globals in `addToContext()`.
 - Timber's Twig `autoescape` default is off. Use `|raw` only on WordPress-sanitized
   HTML (`post.content`). Escape user input (`{{ search_query|e }}`).
-- CSS lives in `assets/styles/main.css` only. Follow
-  [references/css-js.md](references/css-js.md) as the CSS rule set (`@layer`,
-  `@scope`, `oklch`, `light-dark`, logical properties, `clamp` + `cqi`,
-  motion opt-in). BEM `cnp-`. No preprocessor, no build.
-- JS is islands: file in `assets/scripts/islands/<name>.js`, mark Twig with
-  `data-island="<name>"`. `site.js` is a host (no registry). Do not put
-  `<script>` logic in Twig. Shipped animation is Motion inside
-  `islands/reveal.js`. Do not add GSAP to the starter. A project may add a
-  GSAP island later; do not ship both. No jQuery, no build.
-- Do not load `config/application.php` from `web/index.php`. Keep the literal
-  string `wp-settings.php` in `web/wp-config.php`.
-- Frontend block-library CSS loads only on singular views (`is_singular()`).
-  Do not rely on Gutenberg styles on the home, archives, or search.
+- CSS in `assets/styles/main.css` only: BEM `cnp-`, `@layer` order, `@scope`
+  fence, `oklch`/`light-dark`, logical props, `clamp()` middle `rem + cqi`.
+- JS is islands (`islands/<name>.js` + `data-island`); `site.js` is a host,
+  no `<script>` in Twig, Motion only in `islands/reveal.js`. No GSAP/jQuery/build.
+- Frontend block CSS is singular-only; never rely on it on home/archives/search.
 
 ## Recipes
 
 ### Page or view
 
-1. Add a hierarchy PHP file (or `page-{slug}.php` / dedicated `Template Name:`
-   file). Do not overload `index.php` or `404.php` as selectable page templates.
-2. Render a Twig file under `views/templates/`.
-3. Twig: `{% extends "layouts/base.twig" %}` and fill `{% block content %}`.
-4. Classes: `cnp-<block>` BEM. Add `@scope (.cnp-<block>)` in `@layer
-   components`, in render-tree order (see [architecture.md](references/architecture.md)).
-5. Extra data: `$context['x'] = …` in that PHP file, or
-   `Timber::context(['x' => …])`. Site-wide data: `addToContext()`.
-
-```php
-use Timber\Timber;
-
-$context = Timber::context();
-Timber::render('templates/page.twig', $context);
-```
+1. Add a hierarchy PHP file (or `page-{slug}.php` / dedicated `Template Name:` file); never overload `index.php` / `404.php`.
+2. Render `views/templates/<name>.twig`: extend `layouts/base.twig`, fill `content`
+   (two-call shape: [php.md](references/php.md)).
+3. `cnp-<block>` BEM + `@scope` in `@layer components`, in render-tree order.
+   Extra data: `$context['x'] = …`, or `Timber::context(['x' => …])`.
 
 ### CPT
 
-1. `register_post_type()` in `Site::registerPostTypes()` on `init` (priority ≤ 10).
-2. Taxonomy in `registerTaxonomies()` if needed.
-3. `single-{cpt}.php` + `views/templates/single-{cpt}.twig` when the single
-   layout differs from `single.twig`.
-4. `archive-{cpt}.php` + matching Twig when the archive differs from `archive.twig`.
-5. Extra queries belong on `$context` in those PHP files.
+1. `register_post_type()` in `Site::registerPostTypes()` on `init` (priority ≤ 10); taxonomy in `registerTaxonomies()` if needed.
+2. `single-{cpt}.php` + Twig (and `archive-{cpt}.php` pair) when the layout differs.
+3. Extra queries on `$context` in those files; custom PHP classes via
+   `timber/post/classmap`.
 
 ### Twig component
 
-1. `views/components/<name>.twig`.
-2. BEM `cnp-<name>` / `cnp-<name>__el`.
-3. `{% include 'components/<name>.twig' with { … } %}`.
-4. Named inner markup: support `{% embed %}` + `{% block %}` like `reveal.twig`.
-5. Listings use `components/feed.twig` + `components/teaser.twig`. Do not
-   copy archive/search markup.
+1. `views/components/<name>.twig`: WHY comment (what, where used) +
+   typed props `{% types { post: 'Timber\\Post' } %}` + BEM `cnp-<name>`.
+   Reads only declared props.
+2. Callers isolate context: `{{ include('components/<name>.twig', { post: post }, with_context = false) }}`.
+3. Slots: `{% embed %}` + `{% block %}` like `reveal.twig`; shared snippets in
+   `_macros.twig`. No Symfony UX (needs the Symfony kernel). Listings reuse
+   `feed.twig` + `teaser.twig`; do not copy markup.
 
 ### Twig filter or function
 
 Register in `Site::addFiltersToTwig()` / `addFunctionsToTwig()`:
 
 ```php
-$filters['excerpt'] = [
-    'callable' => function ($text, $length = 55) {
-        return wp_trim_words($text, $length);
-    },
-];
+$filters['excerpt'] = ['callable' => function ($text, $length = 55) {
+    return wp_trim_words($text, $length);
+}];
 $functions['get_theme_mod'] = ['callable' => 'get_theme_mod'];
 ```
 
-Hooks: `timber/twig/filters` and `timber/twig/functions`. Do not use Timber 1's
-`timber/twig` environment hook.
+Hooks `timber/twig/filters|functions` (never Timber 1's `timber/twig` env
+hook). Prefer return-only functions; echoing fns are yield-dependent.
 
 ### Island
 
 1. `assets/scripts/islands/<name>.js` — `export default function (el) { … }`.
-2. Twig: `data-island="<name>"` (or `{% embed 'components/island.twig' with { name: '<name>' } %}`).
-   Do not register the name in `site.js`. Do not put JS source in the Twig.
-3. Above the fold: `data-island-eager`. One-off module: `data-island-src` must
-   be a same-origin URL under `assets/scripts/islands/`.
-4. Heavy deps stay inside the island, version-pinned on the CDN URL.
-5. Animate only when `prefers-reduced-motion: no-preference` matches.
-   Shipped optional Motion island: `reveal` (`components/reveal.twig`).
-   Do not add GSAP to this repo. If a brief needs timelines / ScrollTrigger /
-   SVG morph, add a *project* island (`islands/gsap-….js` + `data-island` on
-   that Twig). Same host, never enqueue GSAP globally. Details:
-   [css-js.md](references/css-js.md).
+2. Twig `data-island="<name>"` (eager above the fold; same-origin `data-island-src`).
+   Never register in `site.js`, never JS source in Twig.
+3. Heavy deps stay inside the island, version-pinned ([details](references/css-js.md)); animate only on `prefers-reduced-motion: no-preference`.
 
 ### Menu
 
-1. Location in `register_nav_menus()` inside `themeSupports()`.
-2. `Timber::get_menu('location_slug')` in `addToContext()`.
-3. Twig: `{% if menu %}` then `{% for item in menu.items %}`.
-4. Children / current item (`item.children`, `item.current`) are not in the
-   shipped header — add them if the design needs them.
-5. Unassigned locations return `null`; templates already guard that.
+1. Location in `register_nav_menus()` inside `themeSupports()`; fetch with `Timber::get_menu('location_slug')` in `addToContext()` (no-arg call is gone).
+2. Twig: `{% if menu %}` (empty locations return `null`), loop `menu.items`
+   (`item.children` / `item.current` are not in the shipped header).
 
 ### Extra query
 
-```php
-$context = Timber::context([
-    'related' => Timber::get_posts([
-        'post_type' => 'post',
-        'posts_per_page' => 3,
-        'post__not_in' => [get_the_ID()],
-    ]),
-]);
-Timber::render('templates/single.twig', $context);
-```
+Extra queries belong on `$context` in the template file (merge form and
+assign form: [php.md](references/php.md)). Never in `addToContext()`.
 
 ## Verify
 
-After PHP changes: `composer lint` and `composer phpstan` (theme PHP listed in
-`phpstan.neon` only). Twig is not statically analysed.
+After PHP changes: `composer lint` + `composer phpstan` (scope: `phpstan.neon`).

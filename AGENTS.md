@@ -16,8 +16,8 @@ index names for your task. Normative MUST rules live in that skill.
 CSS: Canopy tokens, layers, and BEM `cnp-` names live in
 `.agents/skills/canopy/references/css-js.md`.
 
-Human docs: `docs/` (`TIMBER.md`, `CSS-PATTERNS.md`, `JAVASCRIPT.md`,
-`DEPLOYMENT.md`, `LITESPEED.md`). Known issues: `docs/KNOWN-ISSUES.md`.
+Human docs: `docs/` (`TIMBER.md`, `THEME.md`, `DEPLOYMENT.md`,
+`LITESPEED.md`). Known issues: `docs/KNOWN-ISSUES.md`.
 When a doc snippet disagrees with the theme, follow the theme.
 
 ## Do not break
