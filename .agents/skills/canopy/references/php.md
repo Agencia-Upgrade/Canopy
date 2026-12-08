@@ -11,10 +11,8 @@ $context = Timber::context();
 Timber::render('templates/page.twig', $context);
 ```
 
-PHP files live in the theme root; Twig under `views/` — a new view is a
-PHP + Twig pair, never Twig alone (`Canopy\` in `src/`, methods camelCase).
-`Template Name:` makes a file a selectable page template; keep hierarchy
-fallbacks header-free and use a dedicated file for custom page templates.
+PHP + Twig pair in theme root / `views/` (`Canopy\` in `src/`). `Template Name:`
+makes a selectable page template; keep hierarchy fallbacks header-free.
 
 ## Context extras
 
@@ -26,17 +24,14 @@ $context['related'] = Timber::get_posts(['post_type' => 'post', 'posts_per_page'
 Timber::render('templates/single.twig', $context);
 ```
 
-Or merge into the call (`Timber::context(['related' => $posts])`, see SKILL).
-Do not add page-specific queries to `addToContext()`.
+Or merge: `Timber::context(['related' => $posts])`. Never page queries in `addToContext()`.
 
 ## CPT and taxonomies
 
 Register on `init` in `Site::registerPostTypes()` / `registerTaxonomies()`,
-priority 10 or lower. Then add `single-{cpt}.php` + Twig (and the archive
-pair when the layout differs). Custom PHP classes for a type register via
-the `timber/post/classmap` filter
-([class maps](https://timber.github.io/docs/v2/guides/class-maps)).
-After new rewrites: `wp rewrite flush`.
+priority ≤ 10. Add `single-{cpt}.php` + Twig (and archive pair when the layout
+differs). Custom classes via `timber/post/classmap`
+([guide](https://timber.github.io/docs/v2/guides/class-maps)).
 
 ## Filters, functions, Customizer
 
@@ -47,8 +42,7 @@ $functions['name'] = ['callable' => $callable]; // e.g. `get_theme_mod`, read as
 
 ## SMTP
 
-`Site::configureSMTP()` uses `getenv()` so host-injected secrets work;
-empty `SMTP_HOST` falls back to PHP `mail()`. Dev (Mailpit) vs production:
+SMTP uses `getenv()`; empty host falls back to PHP `mail()`. Dev vs production:
 
 | Env | Dev | Production (code default) |
 |---|---|---|
@@ -66,8 +60,7 @@ Auth only when both `SMTP_USER` and `SMTP_PASS` are set.
 | `init` | `registerPostTypes`, `registerTaxonomies` |
 | `wp_enqueue_scripts` | `enqueueAssets`, `dequeueBlockStyles` |
 | `wp_head` | meta description, noindex, JSON-LD schema |
-| `timber/context` | `addToContext` |
-| `timber/twig/filters` + `/functions` | `excerpt`, `get_theme_mod`, gettext |
+| `timber/*` (`context`, `twig/filters|functions`) | `addToContext`, `excerpt`, `get_theme_mod` |
 | `wp_sitemaps_enabled` | off (`__return_false`) |
 
 Twig cache: `WP_DEBUG` → `auto_reload`, else `web/app/cache/twig`
@@ -75,5 +68,4 @@ Twig cache: `WP_DEBUG` → `auto_reload`, else `web/app/cache/twig`
 
 ## Quality
 
-Same verify as SKILL.md (`composer lint`, `composer phpstan`).
-`filemtime()` versions sit behind a `file_exists` guard.
+Same verify as SKILL.md; `filemtime()` versions sit behind a `file_exists` guard.

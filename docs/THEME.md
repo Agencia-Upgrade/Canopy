@@ -74,6 +74,25 @@ Adding a component: Twig under `views/components/<name>.twig`, BEM
 `cnp-<name>`, new `@scope (.cnp-<name>)` in `@layer components` in
 render-tree order, tokens only.
 
+Render-tree order (Twig → `@scope`; mirrors `main.css`):
+
+1. `layouts/base.twig` → `.cnp-main`
+2. `partials/header.twig` → `.cnp-header`
+3. `components/brand.twig` → `.cnp-brand`
+4. `components/hero.twig` → `.cnp-hero`
+5. `components/breadcrumbs.twig` → `.cnp-crumbs`
+6. `components/faq.twig` → `.cnp-faq`
+7. `components/search-form.twig` → `.cnp-search`
+8. `templates/front-page.twig` → `.cnp-container`
+9. `templates/page.twig` → `.cnp-page`
+10. `templates/single.twig` → `.cnp-post`
+11. `components/feed.twig` / `teaser.twig` → `.cnp-feed` / `.cnp-teaser`
+12. `partials/pagination.twig` → `.cnp-pagination`
+13. `templates/404.twig` → `.cnp-error-404`
+14. `partials/footer.twig` → `.cnp-footer`
+
+(`components/reveal.twig` carries no `@scope` — it has no visual CSS.)
+
 ## Islands
 
 JavaScript ships as islands: small per-component ES modules that load
