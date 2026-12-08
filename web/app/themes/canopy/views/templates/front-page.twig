@@ -1,7 +1,7 @@
 {% extends "layouts/base.twig" %}
 
 {% block content %}
-	{% include 'components/hero.twig' with {
+	{{ include('components/hero.twig', {
 		title: __('Ship the site, not the toolchain.', 'canopy'),
 		eyebrow: __('WordPress starter', 'canopy'),
 		subtitle: site.description ? site.description : __('Bedrock, Timber, and modern CSS. No build step.', 'canopy'),
@@ -19,10 +19,12 @@
 				title: __('Motion only if you ask', 'canopy'),
 				text: __('Mark a block in Twig and Motion loads there. A simple page never downloads it.', 'canopy')
 			}
-		]
-	} %}
+		],
+		site: site,
+		theme: theme
+	}, with_context = false) }}
 
-	{% include 'components/faq.twig' with {
+	{{ include('components/faq.twig', {
 		heading: __('Before you fork', 'canopy'),
 		items: [
 			{
@@ -38,11 +40,11 @@
 				a: __('Recolor --cnp-hue in assets/styles/main.css. Change the site name, tagline, and pages in WordPress. views/ is layout.', 'canopy')
 			}
 		]
-	} %}
+	}, with_context = false) }}
 
 	{% if post and post.type == 'page' and post.content %}
 		<div class="cnp-container">
-			{% embed 'components/reveal.twig' %}
+			{% embed 'components/reveal.twig' with { post: post } only %}
 				{% block reveal %}
 					{{ post.content|raw }}
 				{% endblock %}

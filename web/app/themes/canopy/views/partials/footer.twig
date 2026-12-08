@@ -1,7 +1,7 @@
 <footer class="cnp-footer">
 	<div class="cnp-footer__inner">
 		<div class="cnp-footer__brand">
-			{% include 'components/brand.twig' %}
+			{{ include('components/brand.twig', { site: site, theme: theme }, with_context = false) }}
 			<p class="cnp-footer__credit">
 				{{ __('Created by', 'canopy') }}
 				<a href="https://www.linkedin.com/in/gustavomunix/" rel="author noopener">Gustavo Muniz</a>

@@ -2,10 +2,10 @@
 
 {% block content %}
 	<div class="cnp-error-404">
-		{% include 'components/breadcrumbs.twig' %}
+		{{ include('components/breadcrumbs.twig', { crumbs: crumbs }, with_context = false) }}
 		<h1 class="cnp-error-404__title">{{ __('This page is gone', 'canopy') }}</h1>
 		<p class="cnp-error-404__message">{{ __('That address does not exist. Search, or go home.', 'canopy') }}</p>
-		{% include 'components/search-form.twig' with { field_id: 'cnp-search-404' } %}
+		{{ include('components/search-form.twig', { site_url: site.url, field_id: 'cnp-search-404', search_query: search_query|default('') }, with_context = false) }}
 		<p class="cnp-error-404__home">
 			<a href="{{ site.url|e('esc_url') }}" class="cnp-error-404__link">{{ __('Go to the homepage', 'canopy') }}</a>
 		</p>

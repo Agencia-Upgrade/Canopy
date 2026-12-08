@@ -1,7 +1,9 @@
-{% if crumbs|length > 1 %}
+{# Trail under the header. Crumbs are plain text (see Site::plainText), so titles escape once here. #}
+{% types { crumbs: 'array' } %}
+{% if crumbs|default([])|length > 1 %}
 	<nav class="cnp-crumbs" aria-label="{{ __('Breadcrumb', 'canopy') }}">
 		<ol class="cnp-crumbs__list">
-			{% for crumb in crumbs %}
+			{% for crumb in crumbs|default([]) %}
 				<li class="cnp-crumbs__item">
 					{% if crumb.url and not loop.last %}
 						<a class="cnp-crumbs__link" href="{{ crumb.url|e('esc_url') }}">{{ crumb.title|e }}</a>
