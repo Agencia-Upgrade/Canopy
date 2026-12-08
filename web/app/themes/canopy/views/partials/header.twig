@@ -1,6 +1,6 @@
 <header class="cnp-header">
 	<div class="cnp-header__inner">
-		{% include 'components/brand.twig' %}
+		{{ include('components/brand.twig', { site: site, theme: theme }, with_context = false) }}
 
 		{% if menu %}
 			<nav class="cnp-nav" aria-label="{{ __('Primary', 'canopy') }}">
