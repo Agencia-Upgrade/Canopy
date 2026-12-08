@@ -1,7 +1,7 @@
 # Known issues
 
 Tracked here so they stay out of the agent skill. Rechecked against the v2
-theme (`style.css` 2.0.0). Fixed items are gone.
+theme (`style.css` 3.0.0). Fixed items are gone.
 
 ## Fixed (do not re-open)
 
