@@ -28,7 +28,7 @@ template. Use a dedicated file for real custom page templates. Do not assign
 `index.php` or `404.php` to a page.
 
 Namespace for new classes: `Canopy\` in `src/`. Methods camelCase; hook names
-snake_case. Indent PHP with 4 spaces (PSR-12). Text domain: `canopy`.
+snake_case. Indent PHP with 4 spaces (PER-CS via Pint). Text domain: `canopy`.
 
 ## Context extras
 
@@ -122,5 +122,6 @@ composer lint:fix
 composer phpstan
 ```
 
-`filemtime()` in `enqueueAssets()` has no `file_exists` guard. Do not delete
-`main.css` or `site.js`.
+`filemtime()` in `enqueueAssets()` sits behind a `file_exists` guard and falls
+back to `null`. Deleting `main.css` or `site.js` still breaks the frontend,
+so do not delete them.
