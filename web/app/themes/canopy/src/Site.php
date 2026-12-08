@@ -108,10 +108,11 @@ class Site extends TimberSite
     /** Gutenberg, emoji, generator, and discovery links this theme does not use. */
     public function cleanFrontend(): void
     {
-        remove_action('wp_enqueue_scripts', 'wp_enqueue_global_styles');
+        // Core registers these hooks before the theme loads, so removal here works.
+        remove_action('wp_enqueue_scripts', 'wp_enqueue_global_styles', 1);
         remove_action('wp_footer', 'wp_enqueue_global_styles', 1);
-        remove_action('wp_enqueue_scripts', 'wp_enqueue_classic_theme_styles');
-        remove_action('wp_enqueue_scripts', 'wp_enqueue_stored_styles');
+        remove_action('wp_enqueue_scripts', 'wp_enqueue_classic_theme_styles', 1);
+        remove_action('wp_enqueue_scripts', 'wp_enqueue_stored_styles', 1);
         remove_action('wp_footer', 'wp_enqueue_stored_styles', 1);
         remove_action('wp_body_open', 'wp_global_styles_render_svg_filters');
         remove_action('wp_enqueue_scripts', 'wp_enqueue_img_auto_sizes_contain_css_fix');
@@ -384,7 +385,7 @@ class Site extends TimberSite
         $context['footer_menu'] = Timber::get_menu('footer_navigation');
 
         $context['body_class'] = implode(' ', get_body_class());
-        $context['archive_title'] = get_the_archive_title();
+        $context['archive_title'] = wp_strip_all_tags(get_the_archive_title());
         $context['search_query'] = get_search_query(false);
         $context['crumbs'] = $this->breadcrumbs();
 
@@ -398,7 +399,7 @@ class Site extends TimberSite
     public function addFiltersToTwig(array $filters): array
     {
         $filters['excerpt'] = [
-            'callable' => function ($text, $length = 55) {
+            'callable' => function (string $text, int $length = 55): string {
                 return wp_trim_words($text, $length);
             },
         ];
@@ -419,7 +420,7 @@ class Site extends TimberSite
             'callable' => 'get_theme_mod',
         ];
 
-        foreach (['__', '_e', '_x', '_n', 'esc_html__', 'esc_html_e', 'esc_attr__', 'esc_attr_e'] as $fn) {
+        foreach (['__', '_x', '_n', 'esc_html__', 'esc_attr__'] as $fn) {
             $functions[$fn] = ['callable' => $fn];
         }
 
@@ -427,54 +428,34 @@ class Site extends TimberSite
     }
 
     /**
-     * WP_DEBUG: auto_reload. Otherwise compile cache under cache/twig.
+     * Development or WP_DEBUG: no cache, auto_reload. Otherwise cache under WP_CONTENT_DIR/cache/twig.
      *
      * @param array<string, mixed> $options
      * @return array<string, mixed>
      */
     public function updateTwigEnvironmentOptions(array $options): array
     {
-        if (defined('WP_DEBUG') && WP_DEBUG) {
+        $dev = (defined('WP_ENV') && WP_ENV === 'development') || (defined('WP_DEBUG') && WP_DEBUG);
+
+        if ($dev) {
+            $options['cache'] = false;
             $options['auto_reload'] = true;
         } else {
-            $cacheDir = get_template_directory() . '/cache/twig';
-
-            if (!is_dir($cacheDir)) {
-                wp_mkdir_p($cacheDir);
-            }
-
-            $options['cache'] = $cacheDir;
+            $options['cache'] = WP_CONTENT_DIR . '/cache/twig';
+            $options['auto_reload'] = false;
         }
 
         return $options;
     }
 
     /**
-     * Appends Sitemap only when WP sitemaps are enabled, on live hosts only.
+     * Native sitemaps are forced off, so robots.txt needs no Sitemap line.
      *
      * @param string $output
      * @param mixed $public
      */
     public function updateRobotsTxt(string $output, mixed $public): string
     {
-        if (! (bool) apply_filters('wp_sitemaps_enabled', true)) {
-            return $output;
-        }
-
-        $home = parse_url(home_url());
-
-        if (!is_array($home)) {
-            return $output;
-        }
-
-        $host = isset($home['host']) ? (string) $home['host'] : '';
-        $path = !empty($home['path']) ? $home['path'] : '';
-
-        if ('localhost' !== $host && strpos($host, '.test') === false && strpos($host, '.local') === false) {
-            $scheme = $home['scheme'] ?? 'https';
-            $output .= "\n\nSitemap: {$scheme}://{$host}{$path}/sitemap.xml\n";
-        }
-
         return $output;
     }
 

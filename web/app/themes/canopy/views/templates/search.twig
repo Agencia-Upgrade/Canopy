@@ -2,7 +2,7 @@
 
 {% block content %}
 	{% if search_query %}
-		{% set title = __('Results for “%s”', 'canopy')|format(search_query|e) %}
+		{% set title = __('Results for “%s”', 'canopy')|format(search_query) %}
 		{% set lede = __('Matches in titles and body copy.', 'canopy') %}
 		{% set empty = __('No match. Try a shorter word, or go home.', 'canopy') %}
 	{% else %}
