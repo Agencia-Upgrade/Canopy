@@ -1,13 +1,15 @@
-{% if items %}
+{# Question/answer list plus FAQPage JSON-LD. Items are plain-text pairs, so HTML escapes once and JSON serializes once. #}
+{% types { heading?: 'string', items: 'array' } %}
+{% if items|default([]) %}
 	<section class="cnp-faq">
-		{% if heading %}
-			<h2 class="cnp-faq__heading">{{ heading }}</h2>
+		{% if heading|default('') %}
+			<h2 class="cnp-faq__heading">{{ heading|default('')|e }}</h2>
 		{% endif %}
 		<dl class="cnp-faq__list">
-			{% for item in items %}
+			{% for item in items|default([]) %}
 				<div class="cnp-faq__item">
-					<dt class="cnp-faq__q">{{ item.q }}</dt>
-					<dd class="cnp-faq__a">{{ item.a }}</dd>
+					<dt class="cnp-faq__q">{{ item.q|e }}</dt>
+					<dd class="cnp-faq__a">{{ item.a|e }}</dd>
 				</div>
 			{% endfor %}
 		</dl>
@@ -17,7 +19,7 @@
 		"@context": "https://schema.org",
 		"@type": "FAQPage",
 		"mainEntity": [
-			{% for item in items %}
+			{% for item in items|default([]) %}
 			{
 				"@type": "Question",
 				"name": {{ item.q|json_encode|raw }},

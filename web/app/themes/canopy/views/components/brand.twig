@@ -1,6 +1,8 @@
-<a href="{{ site.url|e('esc_url') }}" class="cnp-brand{% if modifier %} cnp-brand--{{ modifier }}{% endif %}"{% if show_name is defined and not show_name %} aria-label="{{ site.name|e }}"{% endif %}>
+{# Site logo link. Reads only its props so header, hero and footer render the same mark. #}
+{% types { site: '\\Timber\\Site', theme: '\\Timber\\Theme', modifier?: 'string', show_name?: 'bool' } %}
+<a href="{{ site.url|e('esc_url') }}" class="cnp-brand{% if modifier|default('') %} cnp-brand--{{ modifier|default('')|e }}{% endif %}"{% if show_name is defined and not show_name %} aria-label="{{ site.name|e }}"{% endif %}>
 	<img class="cnp-brand__mark" src="{{ (theme.link ~ '/assets/images/logo.svg')|e('esc_url') }}" alt="" width="160" height="89">
 	{% if show_name is not defined or show_name %}
-		<span class="cnp-brand__name">{{ site.name }}</span>
+		<span class="cnp-brand__name">{{ site.name|e }}</span>
 	{% endif %}
 </a>
