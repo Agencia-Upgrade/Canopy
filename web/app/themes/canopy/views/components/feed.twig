@@ -2,7 +2,7 @@
 	{% include 'components/breadcrumbs.twig' %}
 
 	<header class="cnp-feed__header">
-		<h1 class="cnp-feed__title">{{ title }}</h1>
+		<h1 class="cnp-feed__title">{{ title|e }}</h1>
 		{% if lede %}
 			<p class="cnp-feed__lede">{{ lede }}</p>
 		{% endif %}

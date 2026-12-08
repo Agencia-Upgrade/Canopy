@@ -9,10 +9,9 @@
 			<p class="cnp-post__byline">
 				<time class="cnp-post__date" datetime="{{ post.date|date('c') }}">{{ post.date|date('F j, Y') }}</time>
 				{% if post.author %}
-					<span class="cnp-post__author">{{ __('by %s', 'canopy')|format(post.author.name) }}</span>
+					<span class="cnp-post__author">{{ __('by %s', 'canopy')|format(post.author.name|e) }}</span>
 				{% endif %}
 			</p>
-			{% set terms = post.terms('category') %}
 			{% if terms %}
 				<ul class="cnp-post__terms">
 					{% for term in terms %}
