@@ -6,8 +6,12 @@ on:
     - cron: '0 7 * * 1'  # Monday 07:00 UTC
   workflow_dispatch:
 
+permissions:
+  contents: write
+  pull-requests: write
+
 concurrency:
-  group: production-deploy
+  group: auto-update
   cancel-in-progress: false
 
 jobs:
@@ -64,9 +68,14 @@ jobs:
           git add composer.lock
           git commit -m "chore: update dependencies" || exit 0
           git push --force-with-lease origin chore/auto-update-dependencies
-          gh pr create --title "chore: update dependencies" \
-            --body "Automated dependency update. Merging to main runs CI; production deploys from main." \
-            || true
+          if ! out=$(gh pr create --title "chore: update dependencies" \
+            --body "Automated dependency update. Merging to main runs CI; production deploys from main." 2>&1); then
+            echo "$out"
+            case "$out" in
+              *"already exists"*) echo "Update pull request already exists." ;;
+              *) echo "Pull request creation failed." >&2; exit 1 ;;
+            esac
+          fi
 
       - name: Hold major WordPress updates for review
         if: steps.wp-check.outputs.major == 'true'
