@@ -20,7 +20,6 @@ Read only the file that matches the task. Paths are relative to this skill.
 
 | Task | Read |
 |---|---|
-| Boot, Bedrock paths, `Site.php` hooks, context keys, view map | [references/architecture.md](references/architecture.md) |
 | Timber 2 / Twig API, escaping, pagination, queries, Timber 1 bans | [references/timber-twig.md](references/timber-twig.md) |
 | PHP templates, CPT/tax, filters, SMTP, PHPStan | [references/php.md](references/php.md) |
 | `main.css` tokens/BEM/`@scope`, islands, Motion vs GSAP | [references/css-js.md](references/css-js.md) |
@@ -28,12 +27,19 @@ Read only the file that matches the task. Paths are relative to this skill.
 
 Known product/doc issues (not this skill): `docs/KNOWN-ISSUES.md`.
 
+## Boot
+
+`web/index.php` only loads `wp/wp-blog-header.php`. `web/wp-config.php`:
+guard → autoload → `config/application.php` → literal `wp-settings.php`
+(WP-CLI greps it). Theme boot: `Timber::init()` then `new Canopy\Site()`;
+default view dir `views/`; `Canopy\` → `src/` (PSR-4). Register
+`timber/context` before the first `Timber::context()` in the request.
+
 ## Hard rules
 
-- Call `Timber::init()` then `new Canopy\Site()` from `functions.php`. Do not
-  instantiate `Timber\Post`, `Timber\Menu`, `Timber\Term`, or `Timber\User`
-  (`__construct` is protected). Use `Timber::get_post()`, `get_posts()`,
-  `get_menu()`, `get_term()`.
+- Do not instantiate `Timber\Post`, `Timber\Menu`, `Timber\Term`, or
+  `Timber\User` (`__construct` is protected). Use `Timber::get_post()`,
+  `get_posts()`, `get_menu()`, `get_term()`.
 - PHP templates stay thin: `Timber::context()` → optional extras →
   `Timber::render('templates/<name>.twig', $context)`.
 - Query in PHP. Never call `get_posts` / `Timber.get_posts` inside a Twig loop.
@@ -43,17 +49,12 @@ Known product/doc issues (not this skill): `docs/KNOWN-ISSUES.md`.
   `Timber\Site` from `Timber::context()`. Put globals in `addToContext()`.
 - Timber's Twig `autoescape` default is off. Use `|raw` only on WordPress-sanitized
   HTML (`post.content`). Escape user input (`{{ search_query|e }}`).
-- CSS lives in `assets/styles/main.css` only. Follow
-  [references/css-js.md](references/css-js.md) as the CSS rule set (`@layer`,
-  `@scope`, `oklch`, `light-dark`, logical properties, `clamp` + `cqi`,
-  motion opt-in). BEM `cnp-`. No preprocessor, no build.
-- JS is islands: file in `assets/scripts/islands/<name>.js`, mark Twig with
-  `data-island="<name>"`. `site.js` is a host (no registry). Do not put
-  `<script>` logic in Twig. Shipped animation is Motion inside
-  `islands/reveal.js`. Do not add GSAP to the starter. A project may add a
-  GSAP island later; do not ship both. No jQuery, no build.
-- Do not load `config/application.php` from `web/index.php`. Keep the literal
-  string `wp-settings.php` in `web/wp-config.php`.
+- CSS lives in `assets/styles/main.css` only: token-first BEM `cnp-`,
+  `@layer` order, `@scope` fence, `oklch`/`light-dark`, logical properties,
+  `clamp()` middle term `rem + cqi`, motion opt-in. No preprocessor, no build.
+- JS is islands (`assets/scripts/islands/<name>.js` + `data-island`).
+  `site.js` is a host (no registry); no `<script>` logic in Twig. Motion
+  only inside `islands/reveal.js`. No GSAP, no jQuery, no build.
 - Frontend block-library CSS loads only on singular views (`is_singular()`).
   Do not rely on Gutenberg styles on the home, archives, or search.
 
@@ -65,10 +66,9 @@ Known product/doc issues (not this skill): `docs/KNOWN-ISSUES.md`.
    file). Do not overload `index.php` or `404.php` as selectable page templates.
 2. Render a Twig file under `views/templates/`.
 3. Twig: `{% extends "layouts/base.twig" %}` and fill `{% block content %}`.
-4. Classes: `cnp-<block>` BEM. Add `@scope (.cnp-<block>)` in `@layer
-   components`, in render-tree order (see [architecture.md](references/architecture.md)).
-5. Extra data: `$context['x'] = …` in that PHP file, or
-   `Timber::context(['x' => …])`. Site-wide data: `addToContext()`.
+4. Classes: `cnp-<block>` BEM + `@scope (.cnp-<block>)` in `@layer
+   components`, in render-tree order. Extra data: `$context['x'] = …` in
+   that PHP file, or `Timber::context(['x' => …])` (`addToContext()` is global only).
 
 ```php
 use Timber\Timber;
@@ -81,19 +81,21 @@ Timber::render('templates/page.twig', $context);
 
 1. `register_post_type()` in `Site::registerPostTypes()` on `init` (priority ≤ 10).
 2. Taxonomy in `registerTaxonomies()` if needed.
-3. `single-{cpt}.php` + `views/templates/single-{cpt}.twig` when the single
-   layout differs from `single.twig`.
-4. `archive-{cpt}.php` + matching Twig when the archive differs from `archive.twig`.
-5. Extra queries belong on `$context` in those PHP files.
+3. `single-{cpt}.php` + `views/templates/single-{cpt}.twig` (and
+   `archive-{cpt}.php` pair) when the layout differs from the generic file.
+4. Extra queries belong on `$context` in those PHP files. Custom PHP classes
+   for the type register via the `timber/post/classmap` filter.
 
 ### Twig component
 
-1. `views/components/<name>.twig`.
-2. BEM `cnp-<name>` / `cnp-<name>__el`.
-3. `{% include 'components/<name>.twig' with { … } %}`.
-4. Named inner markup: support `{% embed %}` + `{% block %}` like `reveal.twig`.
-5. Listings use `components/feed.twig` + `components/teaser.twig`. Do not
-   copy archive/search markup.
+1. `views/components/<name>.twig`: WHY comment (what, where used) +
+   typed props `{% types { post: 'Timber\Post' } %}` + BEM `cnp-<name>`.
+   Reads only declared props.
+3. Callers isolate context: `{{ include('components/<name>.twig', { post: post }, with_context = false) }}`.
+4. Named inner markup: `{% embed %}` + `{% block %}` like `reveal.twig`.
+5. Shared snippets: `views/components/_macros.twig`. No Symfony UX Twig
+   Components (they need the Symfony kernel). Listings reuse
+   `components/feed.twig` + `components/teaser.twig`; do not copy markup.
 
 ### Twig filter or function
 
@@ -109,31 +111,27 @@ $functions['get_theme_mod'] = ['callable' => 'get_theme_mod'];
 ```
 
 Hooks: `timber/twig/filters` and `timber/twig/functions`. Do not use Timber 1's
-`timber/twig` environment hook.
+`timber/twig` environment hook. Prefer return-only functions; echoing
+variants (`_e`) are yield-dependent — wrap them instead.
 
 ### Island
 
 1. `assets/scripts/islands/<name>.js` — `export default function (el) { … }`.
-2. Twig: `data-island="<name>"` (or `{% embed 'components/island.twig' with { name: '<name>' } %}`).
-   Do not register the name in `site.js`. Do not put JS source in the Twig.
+2. Twig: `data-island="<name>"`. Do not register the name in `site.js`.
+   Do not put JS source in the Twig.
 3. Above the fold: `data-island-eager`. One-off module: `data-island-src` must
-   be a same-origin URL under `assets/scripts/islands/`.
-4. Heavy deps stay inside the island, version-pinned on the CDN URL.
-5. Animate only when `prefers-reduced-motion: no-preference` matches.
-   Shipped optional Motion island: `reveal` (`components/reveal.twig`).
-   Do not add GSAP to this repo. If a brief needs timelines / ScrollTrigger /
-   SVG morph, add a *project* island (`islands/gsap-….js` + `data-island` on
-   that Twig). Same host, never enqueue GSAP globally. Details:
-   [css-js.md](references/css-js.md).
+   be a same-origin URL under `assets/scripts/islands/`. Heavy deps stay
+   inside the island, version-pinned ([details](references/css-js.md)).
+4. Animate only when `prefers-reduced-motion: no-preference` matches.
 
 ### Menu
 
 1. Location in `register_nav_menus()` inside `themeSupports()`.
-2. `Timber::get_menu('location_slug')` in `addToContext()`.
-3. Twig: `{% if menu %}` then `{% for item in menu.items %}`.
-4. Children / current item (`item.children`, `item.current`) are not in the
-   shipped header — add them if the design needs them.
-5. Unassigned locations return `null`; templates already guard that.
+2. `Timber::get_menu('location_slug')` in `addToContext()` — always pass the
+   slug; the no-arg call is gone in v2.
+3. Twig: `{% if menu %}` (empty locations return `null`) then
+   `{% for item in menu.items %}` (`item.children` / `item.current` are not
+   in the shipped header — add them if the design needs them).
 
 ### Extra query
 
