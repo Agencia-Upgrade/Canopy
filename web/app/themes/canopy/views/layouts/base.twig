@@ -8,17 +8,17 @@
 -->
 <html {{ function('language_attributes') }}>
 	<head>
-		{% include 'partials/head.twig' %}
+		{{ include('partials/head.twig', {}, with_context = false) }}
 	</head>
 	<body class="{{ body_class }}">
 		<a href="#main" class="cnp-skip-link">{{ __('Skip to main content', 'canopy') }}</a>
 
-		{% include 'partials/header.twig' %}
+		{{ include('partials/header.twig', { menu: menu, site: site, theme: theme }, with_context = false) }}
 
 		<main id="main" class="cnp-main">
 			{% block content %}{% endblock %}
 		</main>
 
-		{% include 'partials/footer.twig' %}
+		{{ include('partials/footer.twig', { site: site, theme: theme, footer_menu: footer_menu }, with_context = false) }}
 	</body>
 </html>

@@ -2,11 +2,14 @@
 {% extends "layouts/base.twig" %}
 
 {% block content %}
-	{% include 'components/feed.twig' with {
+	{{ include('components/feed.twig', {
 		title: archive_title|default(__('Archive', 'canopy')),
 		lede: __('Newest first.', 'canopy'),
+		posts: posts,
+		crumbs: crumbs,
 		empty: __('Nothing here yet.', 'canopy'),
 		empty_link: site.url,
-		empty_label: __('Go to the homepage', 'canopy')
-	} %}
+		empty_label: __('Go to the homepage', 'canopy'),
+		site_url: site.url
+	}, with_context = false) }}
 {% endblock %}

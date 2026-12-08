@@ -1,3 +1,6 @@
+{# Card for one post in a feed list. Fields keep Timber getters (titles carry core
+   filters, excerpts keep theirs), so they print as-is; only the URLs escape. #}
+{% types { post: '\\Timber\\Post' } %}
 <article class="cnp-teaser">
 	{% if post.thumbnail %}
 		<a class="cnp-teaser__media" href="{{ post.link|e('esc_url') }}" tabindex="-1" aria-hidden="true">

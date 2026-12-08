@@ -1,7 +1,6 @@
-# Canopy PHP 8.5 Dockerfile
-# Agência Upgrade — https://agenciaupgrade.com.br
+# Canopy PHP 8.3 Dockerfile (floor: PHP 8.2)
 
-FROM php:8.5-fpm-bookworm
+FROM php:8.3-fpm-bookworm
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y \

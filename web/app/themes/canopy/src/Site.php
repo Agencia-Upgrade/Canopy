@@ -34,7 +34,6 @@ class Site extends TimberSite
         add_filter('timber/twig/filters', [$this, 'addFiltersToTwig']);
         add_filter('timber/twig/functions', [$this, 'addFunctionsToTwig']);
         add_filter('timber/twig/environment/options', [$this, 'updateTwigEnvironmentOptions']);
-        add_filter('robots_txt', [$this, 'updateRobotsTxt'], 10, 2);
         add_filter('wp_sitemaps_enabled', '__return_false');
         add_filter('wp_mail_from', [$this, 'mailFrom']);
         add_filter('wp_mail_from_name', [$this, 'mailFromName']);
@@ -65,13 +64,9 @@ class Site extends TimberSite
         ]);
     }
 
-    public function registerPostTypes(): void
-    {
-    }
+    public function registerPostTypes(): void {}
 
-    public function registerTaxonomies(): void
-    {
-    }
+    public function registerTaxonomies(): void {}
 
     /** Source CSS/JS — filemtime() cache-busts; there is no build. */
     public function enqueueAssets(): void
@@ -86,14 +81,14 @@ class Site extends TimberSite
             'canopy-main',
             $uri . '/assets/styles/main.css',
             [],
-            file_exists($cssPath) ? (string) filemtime($cssPath) : null
+            file_exists($cssPath) ? (string) filemtime($cssPath) : null,
         );
 
         wp_enqueue_script_module(
             'canopy-site',
             $uri . '/assets/scripts/site.js',
             [],
-            file_exists($jsPath) ? (string) filemtime($jsPath) : null
+            file_exists($jsPath) ? (string) filemtime($jsPath) : null,
         );
 
         if (is_singular()) {
@@ -108,13 +103,15 @@ class Site extends TimberSite
     /** Gutenberg, emoji, generator, and discovery links this theme does not use. */
     public function cleanFrontend(): void
     {
-        remove_action('wp_enqueue_scripts', 'wp_enqueue_global_styles');
+        // Core hooks these on wp_enqueue_scripts at priority 10 but re-prints
+        // global/stored styles on wp_footer at priority 1: match each site.
+        remove_action('wp_enqueue_scripts', 'wp_enqueue_global_styles', 10);
         remove_action('wp_footer', 'wp_enqueue_global_styles', 1);
-        remove_action('wp_enqueue_scripts', 'wp_enqueue_classic_theme_styles');
-        remove_action('wp_enqueue_scripts', 'wp_enqueue_stored_styles');
+        remove_action('wp_enqueue_scripts', 'wp_enqueue_classic_theme_styles', 10);
+        remove_action('wp_enqueue_scripts', 'wp_enqueue_stored_styles', 10);
         remove_action('wp_footer', 'wp_enqueue_stored_styles', 1);
         remove_action('wp_body_open', 'wp_global_styles_render_svg_filters');
-        remove_action('wp_enqueue_scripts', 'wp_enqueue_img_auto_sizes_contain_css_fix');
+        remove_action('wp_head', 'wp_enqueue_img_auto_sizes_contain_css_fix', 0);
 
         remove_action('wp_head', 'print_emoji_detection_script', 7);
         remove_action('wp_print_styles', 'print_emoji_styles');
@@ -158,9 +155,7 @@ class Site extends TimberSite
         wp_dequeue_style('wp-img-auto-sizes-contain');
     }
 
-    public function customizeRegister(\WP_Customize_Manager $customize): void
-    {
-    }
+    public function customizeRegister(\WP_Customize_Manager $customize): void {}
 
     public function addNoindexTags(): void
     {
@@ -288,8 +283,17 @@ class Site extends TimberSite
                 '@context' => 'https://schema.org',
                 '@graph'   => $graph,
             ],
-            JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+            JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
         ) . '</script>' . "\n";
+    }
+
+    /**
+     * Titles from get_the_title()/get_the_archive_title() carry HTML entities;
+     * normalize to plain text here so Twig |e escapes exactly once at output.
+     */
+    private function plainText(string $html): string
+    {
+        return html_entity_decode(wp_strip_all_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
     }
 
     /**
@@ -334,7 +338,7 @@ class Site extends TimberSite
 
                 if ($postsPageId > 0) {
                     $crumbs[] = [
-                        'title' => (string) get_the_title($postsPageId),
+                        'title' => $this->plainText((string) get_the_title($postsPageId)),
                         'url'   => (string) get_permalink($postsPageId),
                     ];
                 } else {
@@ -347,7 +351,7 @@ class Site extends TimberSite
             }
 
             $crumbs[] = [
-                'title' => (string) get_the_title(),
+                'title' => $this->plainText((string) get_the_title()),
                 'url'   => null,
             ];
 
@@ -357,7 +361,7 @@ class Site extends TimberSite
         if (is_home()) {
             $postsPageId = (int) get_option('page_for_posts');
             $crumbs[] = [
-                'title' => $postsPageId > 0 ? (string) get_the_title($postsPageId) : __('Blog', 'canopy'),
+                'title' => $postsPageId > 0 ? $this->plainText((string) get_the_title($postsPageId)) : __('Blog', 'canopy'),
                 'url'   => null,
             ];
 
@@ -366,7 +370,7 @@ class Site extends TimberSite
 
         if (is_archive()) {
             $crumbs[] = [
-                'title' => wp_strip_all_tags(get_the_archive_title()),
+                'title' => $this->plainText(get_the_archive_title()),
                 'url'   => null,
             ];
         }
@@ -384,7 +388,7 @@ class Site extends TimberSite
         $context['footer_menu'] = Timber::get_menu('footer_navigation');
 
         $context['body_class'] = implode(' ', get_body_class());
-        $context['archive_title'] = get_the_archive_title();
+        $context['archive_title'] = $this->plainText(get_the_archive_title());
         $context['search_query'] = get_search_query(false);
         $context['crumbs'] = $this->breadcrumbs();
 
@@ -398,7 +402,7 @@ class Site extends TimberSite
     public function addFiltersToTwig(array $filters): array
     {
         $filters['excerpt'] = [
-            'callable' => function ($text, $length = 55) {
+            'callable' => function (string $text, int $length = 55): string {
                 return wp_trim_words($text, $length);
             },
         ];
@@ -419,7 +423,7 @@ class Site extends TimberSite
             'callable' => 'get_theme_mod',
         ];
 
-        foreach (['__', '_e', '_x', '_n', 'esc_html__', 'esc_html_e', 'esc_attr__', 'esc_attr_e'] as $fn) {
+        foreach (['__', '_x', '_n', 'esc_html__', 'esc_attr__'] as $fn) {
             $functions[$fn] = ['callable' => $fn];
         }
 
@@ -427,55 +431,24 @@ class Site extends TimberSite
     }
 
     /**
-     * WP_DEBUG: auto_reload. Otherwise compile cache under cache/twig.
+     * Development or WP_DEBUG: no cache, auto_reload. Otherwise cache under WP_CONTENT_DIR/cache/twig.
      *
      * @param array<string, mixed> $options
      * @return array<string, mixed>
      */
     public function updateTwigEnvironmentOptions(array $options): array
     {
-        if (defined('WP_DEBUG') && WP_DEBUG) {
+        $dev = (defined('WP_ENV') && WP_ENV === 'development') || (defined('WP_DEBUG') && WP_DEBUG);
+
+        if ($dev) {
+            $options['cache'] = false;
             $options['auto_reload'] = true;
         } else {
-            $cacheDir = get_template_directory() . '/cache/twig';
-
-            if (!is_dir($cacheDir)) {
-                wp_mkdir_p($cacheDir);
-            }
-
-            $options['cache'] = $cacheDir;
+            $options['cache'] = WP_CONTENT_DIR . '/cache/twig';
+            $options['auto_reload'] = false;
         }
 
         return $options;
-    }
-
-    /**
-     * Appends Sitemap only when WP sitemaps are enabled, on live hosts only.
-     *
-     * @param string $output
-     * @param mixed $public
-     */
-    public function updateRobotsTxt(string $output, mixed $public): string
-    {
-        if (! (bool) apply_filters('wp_sitemaps_enabled', true)) {
-            return $output;
-        }
-
-        $home = parse_url(home_url());
-
-        if (!is_array($home)) {
-            return $output;
-        }
-
-        $host = isset($home['host']) ? (string) $home['host'] : '';
-        $path = !empty($home['path']) ? $home['path'] : '';
-
-        if ('localhost' !== $host && strpos($host, '.test') === false && strpos($host, '.local') === false) {
-            $scheme = $home['scheme'] ?? 'https';
-            $output .= "\n\nSitemap: {$scheme}://{$host}{$path}/sitemap.xml\n";
-        }
-
-        return $output;
     }
 
     public function mailFrom(): string

@@ -1,28 +1,30 @@
+{# Front-page intro. Wraps its copy in the reveal island; brand props pass through. #}
+{% types { title: 'string', eyebrow?: 'string', subtitle?: 'string', lede?: 'string', points?: 'array', site: '\\Timber\\Site', theme: '\\Timber\\Theme' } %}
 <section class="cnp-hero">
-	{% embed 'components/reveal.twig' with { eager: true, class: 'cnp-hero__inner' } %}
+	{% embed 'components/reveal.twig' with { eager: true, class: 'cnp-hero__inner', eyebrow: eyebrow|default(''), title: title, subtitle: subtitle|default(''), lede: lede|default(''), points: points|default([]), site: site, theme: theme } only %}
 		{% block reveal %}
-			{% include 'components/brand.twig' with { modifier: 'hero', show_name: false } %}
+			{{ include('components/brand.twig', { site: site, theme: theme, modifier: 'hero', show_name: false }, with_context = false) }}
 
-			{% if eyebrow %}
-				<p class="cnp-hero__eyebrow">{{ eyebrow }}</p>
+			{% if eyebrow|default('') %}
+				<p class="cnp-hero__eyebrow">{{ eyebrow|default('')|e }}</p>
 			{% endif %}
 
-			<h1 class="cnp-hero__title">{{ title }}</h1>
+			<h1 class="cnp-hero__title">{{ title|e }}</h1>
 
-			{% if subtitle %}
-				<p class="cnp-hero__subtitle">{{ subtitle }}</p>
+			{% if subtitle|default('') %}
+				<p class="cnp-hero__subtitle">{{ subtitle|default('')|e }}</p>
 			{% endif %}
 
-			{% if lede %}
-				<p class="cnp-hero__lede">{{ lede }}</p>
+			{% if lede|default('') %}
+				<p class="cnp-hero__lede">{{ lede|default('')|e }}</p>
 			{% endif %}
 
-			{% if points %}
+			{% if points|default([]) %}
 				<ul class="cnp-hero__points cnp-reveal" data-island="reveal" data-reveal-stagger>
-					{% for point in points %}
+					{% for point in points|default([]) %}
 						<li class="cnp-hero__point">
-							<h2 class="cnp-hero__point-title">{{ point.title }}</h2>
-							<p class="cnp-hero__point-text">{{ point.text }}</p>
+							<h2 class="cnp-hero__point-title">{{ point.title|e }}</h2>
+							<p class="cnp-hero__point-text">{{ point.text|e }}</p>
 						</li>
 					{% endfor %}
 				</ul>

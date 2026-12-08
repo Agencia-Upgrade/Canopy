@@ -1,8 +1,6 @@
 <?php
 
 /**
- * Template Name: Page
- *
  * @package canopy
  * @author  Agência Upgrade <contato@agenciaupgrade.com.br>
  * @link    https://agenciaupgrade.com.br

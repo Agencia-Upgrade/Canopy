@@ -2,7 +2,7 @@
 
 {% block content %}
 	{% if search_query %}
-		{% set title = __('Results for “%s”', 'canopy')|format(search_query|e) %}
+		{% set title = __('Results for “%s”', 'canopy')|format(search_query) %}
 		{% set lede = __('Matches in titles and body copy.', 'canopy') %}
 		{% set empty = __('No match. Try a shorter word, or go home.', 'canopy') %}
 	{% else %}
@@ -11,14 +11,18 @@
 		{% set empty = __('Type a word. Results show a title, date, and short excerpt.', 'canopy') %}
 	{% endif %}
 
-	{% include 'components/feed.twig' with {
+	{{ include('components/feed.twig', {
 		title: title,
 		lede: lede,
+		posts: posts,
+		crumbs: crumbs,
 		empty: empty,
 		empty_link: site.url,
 		empty_label: __('Go to the homepage', 'canopy'),
 		show_search: true,
 		field_id: 'cnp-search-page',
-		found_posts: found_posts
-	} %}
+		search_query: search_query|default(''),
+		found_posts: found_posts,
+		site_url: site.url
+	}, with_context = false) }}
 {% endblock %}

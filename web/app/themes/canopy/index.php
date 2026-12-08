@@ -1,8 +1,6 @@
 <?php
 
 /**
- * Template Name: Index
- *
  * Fallback, and the posts page when a static front is set.
  *
  * @package canopy

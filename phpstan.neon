@@ -3,7 +3,7 @@ includes:
 
 parameters:
     level: 5
-    phpVersion: 80500
+    phpVersion: 80200
     tmpDir: tmp/phpstan
     paths:
         - web/app/themes/canopy/src

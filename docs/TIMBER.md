@@ -1,296 +1,105 @@
-# Timber 2.x Reference
+# Timber in Canopy
 
-> Developed by Agência Upgrade — https://agenciaupgrade.com.br
+Canopy uses Timber v2. This page covers only Canopy's deltas. For the full
+API, read the [Timber v2 docs](https://timber.github.io/docs/v2/) and the
+[Twig reference](https://twig.symfony.com/doc/3.x/).
 
-Timber is a bridge between WordPress PHP and Twig templating. It wraps WordPress objects (posts, terms, menus) into PHP objects that are Twig-friendly.
+## PHP templates
 
-## Key Concepts
-
-### Context
-
-Data passed to Twig templates. Globals live in `Site::addToContext()`
-(`web/app/themes/canopy/src/Site.php`); page-specific data is set in the
-hierarchy PHP file for that view. `posts` comes from the main query — do not
-assign it in `addToContext()`:
+Hierarchy files only build context and render. No logic beyond that:
 
 ```php
-public function addToContext($context)
-{
-    $context['menu'] = Timber::get_menu('primary_navigation');
-    return $context;
-}
-```
+use Timber\Timber;
 
-Access in Twig:
-```twig
-{% for post in posts %}
-  <h2>{{ post.title }}</h2>
-{% endfor %}
-```
-
-### Post Objects
-
-WordPress `WP_Post` → Timber `Timber\Post`
-
-Properties:
-```twig
-{{ post.title }}
-{{ post.content|raw }}       {# WP-sanitized HTML; autoescape is off #}
-{{ post.excerpt }}          {# Post excerpt (auto-generated if missing) #}
-{{ post.link }}             {# Permalink #}
-{{ post.date|date('Y-m-d') }} {# Publication date #}
-{{ post.status }}
-{{ post.type }}             {# post, page, portfolio, etc. #}
-{{ post.image }}            {# Featured image (Timber\Image) #}
-{{ post.thumbnail }}        {# Alias for image #}
-```
-
-### Images
-
-WordPress attachments → Timber `Timber\Image`
-
-```twig
-<img src="{{ post.image.src }}" alt="{{ post.image.alt }}" />
-<img src="{{ post.image.src|resize(400, 300) }}" /> {# Via Timber #}
-```
-
-### Menus
-
-WordPress menu → Timber `Timber\Menu`
-
-```twig
-{% for item in menu.items %}
-  <a href="{{ item.url }}" class="{% if item.current %}active{% endif %}">
-    {{ item.title }}
-  </a>
-{% endfor %}
-```
-
-### Terms (Categories, Tags)
-
-WordPress taxonomy terms → Timber `Timber\Term`
-
-```twig
-{% for term in post.terms('category') %}
-  <a href="{{ term.link }}">{{ term.name }}</a>
-{% endfor %}
-```
-
-### Custom Fields (Meta)
-
-Get post meta:
-```twig
-{{ post.meta('my_meta_key') }}
-```
-
-## Common Patterns
-
-### Loop Through Posts
-
-```twig
-{% for post in posts %}
-  <article>
-    <h2>{{ post.title }}</h2>
-    <p>{{ post.excerpt }}</p>
-    <a href="{{ post.link }}">Read more</a>
-  </article>
-{% endfor %}
-
-{% if not posts %}
-  <p>No posts found.</p>
-{% endif %}
-```
-
-### Conditional Post Type
-
-```twig
-{% if post.type == 'portfolio' %}
-  <div class="portfolio-item">
-    {# Portfolio-specific markup #}
-  </div>
-{% elseif post.type == 'post' %}
-  <article class="blog-post">
-    {# Blog post markup #}
-  </article>
-{% endif %}
-```
-
-### Check for Featured Image
-
-```twig
-{% if post.image %}
-  <img src="{{ post.image.src }}" alt="{{ post.image.alt }}" />
-{% else %}
-  <img src="/img/placeholder.jpg" alt="No image" />
-{% endif %}
-```
-
-### Author Info
-
-```twig
-<p>By {{ post.author.name }}
-  ({{ post.author.user_email }})
-</p>
-```
-
-### Related Posts
-
-Query in PHP, pass to context, loop in Twig:
-
-```php
-$context = Timber::context([
-    'related' => Timber::get_posts([
-        'post_type' => 'post',
-        'posts_per_page' => 3,
-        'post__not_in' => [get_the_ID()],
-    ]),
-]);
-Timber::render('templates/single.twig', $context);
-```
-
-```twig
-{% for post in related %}
-  <a href="{{ post.link }}">{{ post.title }}</a>
-{% endfor %}
-```
-
-### Pagination
-
-The theme uses the collection API — `posts.pagination` plus
-`views/partials/pagination.twig`. Never `Timber::get_pagination()`:
-
-```php
-// In PHP template
 $context = Timber::context();
 $context['posts'] = Timber::get_posts([
-    'posts_per_page' => 10,
-    'paged' => get_query_var('paged') ?: 1,
+	'posts_per_page' => 10,
+	'paged' => get_query_var('paged') ?: 1,
 ]);
-
 Timber::render('templates/archive.twig', $context);
 ```
 
-In Twig (`templates/archive.twig`):
+Always pass `paged`; without it pagination breaks
+([pagination guide](https://timber.github.io/docs/v2/guides/pagination)).
+
+## Context keys
+
+`timber/context` (`Site::addToContext()`) adds these globals:
+
+| Key | Value |
+|---|---|
+| `menu` | `Timber::get_menu('primary_navigation')` |
+| `footer_menu` | `Timber::get_menu('footer_navigation')` |
+| `body_class` | `get_body_class()` joined with spaces |
+| `archive_title` | archive title, tags stripped and entities decoded (safe under `\|e`) |
+| `search_query` | `get_search_query(false)` |
+| `crumbs` | Breadcrumb list (`title`, `url`) |
+
+`posts` and single `post` come from the main query in the template file —
+never assign them in `addToContext()`.
+
+## Pagination
+
+Use the collection API and the shipped partial. Never
+`Timber::get_pagination()`:
 
 ```twig
 {% for post in posts %}
-  {# Post markup #}
+	{# markup #}
 {% endfor %}
 
-{% include 'partials/pagination.twig' %}
+{{ include('partials/pagination.twig', { posts: posts }, with_context = false) }}
 ```
 
-## Query Examples
+See `views/partials/pagination.twig` (`posts.pagination.pages`,
+`posts.pagination.prev` / `.next`).
 
-### Get Posts by Post Type
+## Filters and functions Canopy registers
 
-```php
-$posts = Timber::get_posts([
-    'post_type' => 'portfolio',
-    'posts_per_page' => -1,
-]);
-```
-
-### Get Posts by Category
-
-```php
-$posts = Timber::get_posts([
-    'tax_query' => [{
-        'taxonomy' => 'category',
-        'terms' => 'business',
-    }],
-]);
-```
-
-### Get Posts by Meta
-
-```php
-$posts = Timber::get_posts([
-    'meta_key' => 'featured',
-    'meta_value' => '1',
-]);
-```
-
-### Get Recent Posts (Exclude Current)
-
-```php
-$posts = Timber::get_posts([
-    'post__not_in' => [get_the_ID()],
-    'posts_per_page' => 3,
-    'orderby' => 'date',
-    'order' => 'DESC',
-]);
-```
-
-### Search Results
-
-```php
-$context = Timber::context();
-$context['posts'] = Timber::get_posts();
-$context['search_query'] = get_search_query();
-
-Timber::render('templates/search.twig', $context);
-```
-
-In Twig:
-```twig
-<h1>Search results for "{{ search_query }}"</h1>
-{% for post in posts %}
-  <h2>{{ post.title }}</h2>
-{% endfor %}
-```
-
-## Built-in Filters
-
-```twig
-{{ text|truncate(50) }}      {# Truncate to 50 chars #}
-{{ text|wordwrap(80) }}      {# Wrap at 80 chars #}
-{{ html|striptags }}         {# Remove HTML tags #}
-{{ date|date('F j, Y') }}    {# Format date #}
-{{ 'hello world'|capitalize }}
-```
-
-## Custom Filters
-
-Canopy ships one example filter, `excerpt`, registered in
-`Site::addFiltersToTwig()` (see `web/app/themes/canopy/src/Site.php`). Use it in
-any template:
+One filter in `Site::addFiltersToTwig()`:
 
 ```twig
 {{ post.content|excerpt(30) }}
 ```
 
-Add your own filters in the same method — each is a `['callable' => …]` entry.
-Twig functions are registered the same way in `addFunctionsToTwig()`, which also
-exposes WordPress' gettext functions (`__`, `_e`, `_x`, `esc_html__`, …) for
-translatable template strings.
+Intentional override: this replaces Timber's built-in `excerpt` filter
+with `wp_trim_words`. Do not "fix" it back. Lists use the `post.excerpt`
+property; the filter is unused in shipped templates.
 
-## Performance Tips
+Functions in `Site::addFunctionsToTwig()`: `get_theme_mod` plus the gettext
+family (`__`, `_x`, `_n`, `esc_html__`, `esc_attr__`). Placeholders use
+`|format`:
 
-1. **Limit posts:** Use `posts_per_page` to avoid expensive queries
-2. **Pre-fetch data in PHP:** Do complex queries in the template file, not Twig
-3. **Cache expensive queries:** Use transients or Redis
-4. **Avoid N+1 queries:** Pre-fetch related data before looping
-
-Bad — query inside Twig loop (N+1):
 ```twig
-{% for post in posts %}
-  {% set related = Timber.get_posts({'post__not_in': [post.id]}) %}
-{% endfor %}
+{{ __('Posted on %s', 'canopy')|format(post.date|date('F j, Y')) }}
 ```
 
-Good — fetch once in PHP, pass to context:
-```php
-$context['related'] = Timber::get_posts([...]);
+## Escaping
+
+Twig does not autoescape (Timber default is off). Escape late; raw HTML
+only for sanitized post content:
+
+| Need | Write |
+|---|---|
+| URL | `{{ post.link\|e('esc_url') }}` |
+| HTML attribute | `{{ value\|e('esc_attr') }}` |
+| HTML body text | `{{ value\|e('esc_html') }}` |
+| Inline script string | `{{ value\|e('esc_js') }}` |
+| Post HTML | `{{ post.content\|raw }}` |
+
+```twig
+<a href="{{ post.link|e('esc_url') }}">{{ post.title }}</a>
+{{ post.content|raw }}
 ```
+
+## Timber v1 → v2 bans
+
+- `Timber::get_context()` is gone. Use `Timber::context()`.
+- `Timber::get_pagination()` is gone. Use `posts.pagination` + the partial.
+- Global `TimberPost`, `TimberMenu`, `TimberImage` classes are gone. Use
+  `Timber\Post`, `Timber::get_menu()`, `Timber\Image`.
 
 ## Related
 
-- [CSS-PATTERNS.md](./CSS-PATTERNS.md) — token-first CSS, `@layer`, BEM, component co-location
-- [JAVASCRIPT.md](./JAVASCRIPT.md) — JS islands and Motion, loaded on demand
-
-## Resources
-
-- [Timber Docs](https://timber.github.io/docs/v2/)
-- [Twig Reference](https://twig.symfony.com/doc/3.x/)
-- [WordPress `get_posts()` Args](https://developer.wordpress.org/reference/functions/get_posts/)
+- [THEME.md](./THEME.md) — components, CSS, islands
+- [OPINIONS.md](./OPINIONS.md) — why Timber v2

@@ -3,7 +3,7 @@
 /**
  * Configuration overrides for WP_ENV === 'development'
  *
- * @package    canopy
+ * @package canopy
  * @author     Agência Upgrade <contato@agenciaupgrade.com.br>
  */
 
