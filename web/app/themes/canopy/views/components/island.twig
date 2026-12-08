@@ -1,10 +1,11 @@
-{# Generic island. `name` loads assets/scripts/islands/<name>.js — do not edit site.js.
-   {% embed 'components/island.twig' with { name: 'pricing' } %}{% block island %}…{% endblock %}{% endembed %} #}
+{# Generic island shell. `name` loads assets/scripts/islands/<name>.js; embed with
+   `only` and pass block vars via `with`. Do not edit site.js for a new island. #}
+{% types { name: 'string', class?: 'string', src?: 'string', eager?: 'bool', content?: 'string' } %}
 <div
-	{% if class %}class="{{ class|e }}"{% endif %}
+	{% if class|default('') %}class="{{ class|default('')|e }}"{% endif %}
 	data-island="{{ name|e }}"
-	{% if src %}data-island-src="{{ src|e }}"{% endif %}
-	{% if eager %}data-island-eager{% endif %}
+	{% if src|default('') %}data-island-src="{{ src|default('')|e }}"{% endif %}
+	{% if eager|default(false) %}data-island-eager{% endif %}
 >
-	{% block island %}{{ content|raw }}{% endblock %}
+	{% block island %}{{ content|default('')|raw }}{% endblock %}
 </div>

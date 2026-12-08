@@ -1,15 +1,17 @@
+{# Archive and search result list. Owns the feed region: crumbs, header, search, teasers, pagination, empty state. #}
+{% types { title: 'string', lede?: 'string', posts: '\\Timber\\PostCollectionInterface', crumbs: 'array', show_search?: 'bool', field_id?: 'string', search_query?: 'string', placeholder?: 'string', found_posts?: 'int', empty?: 'string', empty_link?: 'string', empty_label?: 'string', site_url: 'string' } %}
 <div class="cnp-feed">
-	{% include 'components/breadcrumbs.twig' %}
+	{{ include('components/breadcrumbs.twig', { crumbs: crumbs }, with_context = false) }}
 
 	<header class="cnp-feed__header">
 		<h1 class="cnp-feed__title">{{ title|e }}</h1>
-		{% if lede %}
-			<p class="cnp-feed__lede">{{ lede }}</p>
+		{% if lede|default('') %}
+			<p class="cnp-feed__lede">{{ lede|default('')|e }}</p>
 		{% endif %}
 	</header>
 
-	{% if show_search %}
-		{% include 'components/search-form.twig' with { field_id: field_id|default('cnp-search-feed') } %}
+	{% if show_search|default(false) %}
+		{{ include('components/search-form.twig', { site_url: site_url, field_id: field_id|default('cnp-search-feed'), search_query: search_query|default(''), placeholder: placeholder|default(__('Search this site', 'canopy')) }, with_context = false) }}
 	{% endif %}
 
 	{% if posts|length %}
@@ -19,16 +21,16 @@
 
 		<div class="cnp-feed__list cnp-reveal" data-island="reveal" data-reveal-stagger>
 			{% for post in posts %}
-				{% include 'components/teaser.twig' %}
+				{{ include('components/teaser.twig', { post: post }, with_context = false) }}
 			{% endfor %}
 		</div>
 
-		{% include 'partials/pagination.twig' %}
+		{{ include('partials/pagination.twig', { posts: posts }, with_context = false) }}
 	{% else %}
 		<div class="cnp-feed__empty">
-			<p>{{ empty|default(__('Nothing here yet.', 'canopy')) }}</p>
-			{% if empty_link and empty_label %}
-				<p><a href="{{ empty_link|e('esc_url') }}">{{ empty_label }}</a></p>
+			<p>{{ empty|default(__('Nothing here yet.', 'canopy'))|e }}</p>
+			{% if empty_link|default('') and empty_label|default('') %}
+				<p><a href="{{ empty_link|default('')|e('esc_url') }}">{{ empty_label|default('')|e }}</a></p>
 			{% endif %}
 		</div>
 	{% endif %}
