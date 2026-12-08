@@ -55,7 +55,8 @@ at `http://localhost:8080/wp/wp-admin`.
 - CSS: token-first BEM `cnp-`, one file, no build.
 - JS: vanilla islands, `data-island`, Motion inside the island, no GSAP,
   no jQuery, no build.
-- No new code comments unless asked.
+- Comments explain WHY a pattern exists, so a client can keep it or replace
+  it with their own rules.
 
 ## Quality
 
