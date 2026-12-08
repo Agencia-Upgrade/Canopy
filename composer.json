@@ -36,18 +36,15 @@
     }
   ],
   "require": {
-    "php": ">=8.5",
+    "php": ">=8.2",
     "composer/installers": "^2.2",
     "oscarotero/env": "^2.1",
     "roots/bedrock-autoloader": "^1.0",
     "roots/bedrock-disallow-indexing": "^2.0",
     "roots/wordpress": "^7.0",
     "roots/wp-config": "^1.0",
-    "timber/timber": "^2.1",
+    "timber/timber": "^2.5",
     "vlucas/phpdotenv": "^5.5"
-  },
-  "suggest": {
-    "wp-plugin/litespeed-cache": "Page + browser caching on LiteSpeed/OpenLiteSpeed servers. Install with `composer require wp-plugin/litespeed-cache`; the config in config/environments/ activates its constants only when the server is LiteSpeed."
   },
   "require-dev": {
     "laravel/pint": "^1.27",
@@ -59,7 +56,7 @@
     "optimize-autoloader": true,
     "preferred-install": "dist",
     "platform": {
-      "php": "8.5"
+      "php": "8.2.36"
     },
     "allow-plugins": {
       "composer/installers": true,
