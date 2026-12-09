@@ -4,6 +4,7 @@
 	<article class="cnp-post">
 		{{ include('components/breadcrumbs.twig', { crumbs: crumbs }, with_context = false) }}
 
+		{# WHY: post.title and term names carry core filters, so they print as-is like in teaser.twig; only URLs escape. #}
 		<header class="cnp-post__header">
 			<h1 class="cnp-post__title">{{ post.title }}</h1>
 			<p class="cnp-post__byline">
@@ -23,7 +24,7 @@
 
 		{% if post.thumbnail %}
 			<figure class="cnp-post__media">
-				<img src="{{ post.thumbnail.src|e('esc_url') }}" alt="{{ post.thumbnail.alt|e }}" width="{{ post.thumbnail.width }}" height="{{ post.thumbnail.height }}">
+				<img src="{{ post.thumbnail.src|e('esc_url') }}" alt="{{ post.thumbnail.alt|e }}" width="{{ post.thumbnail.width|e('esc_attr') }}" height="{{ post.thumbnail.height|e('esc_attr') }}">
 			</figure>
 		{% endif %}
 

@@ -4,13 +4,14 @@
 	<article class="cnp-page">
 		{{ include('components/breadcrumbs.twig', { crumbs: crumbs }, with_context = false) }}
 
+		{# WHY: post.title carries core filters, so it prints as-is like in teaser.twig; thumbnail dims are plain ints and escape once. #}
 		<header class="cnp-page__header">
 			<h1 class="cnp-page__title">{{ post.title }}</h1>
 		</header>
 
 		{% if post.thumbnail %}
 			<figure class="cnp-page__media">
-				<img src="{{ post.thumbnail.src|e('esc_url') }}" alt="{{ post.thumbnail.alt|e }}" width="{{ post.thumbnail.width }}" height="{{ post.thumbnail.height }}">
+				<img src="{{ post.thumbnail.src|e('esc_url') }}" alt="{{ post.thumbnail.alt|e }}" width="{{ post.thumbnail.width|e('esc_attr') }}" height="{{ post.thumbnail.height|e('esc_attr') }}">
 			</figure>
 		{% endif %}
 

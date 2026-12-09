@@ -26,9 +26,9 @@ Callers pass props explicitly and isolate context:
 ```
 
 Components read only declared props. Slots use `embed` + blocks
-(`reveal.twig` is the example); shared snippets live in
-`views/components/_macros.twig`. There are no Symfony UX Twig Components
-(they need the Symfony kernel).
+(`reveal.twig` is the example); shared snippets are plain `include`s of
+other files under `views/components/` — no `_macros.twig` ships. There
+are no Symfony UX Twig Components (they need the Symfony kernel).
 
 Listings share `components/feed.twig` + `components/teaser.twig`; do not
 copy archive/search markup per template.
@@ -91,7 +91,7 @@ Render-tree order (Twig → `@scope`; mirrors `main.css`):
 13. `templates/404.twig` → `.cnp-error-404`
 14. `partials/footer.twig` → `.cnp-footer`
 
-(`components/reveal.twig` carries no `@scope` — it has no visual CSS.)
+(`components/reveal.twig` has no `@scope` of its own — its only CSS is the hidden-until-hydrated gate in `main.css`, lifted by hydration or by the `cnp-host-fallback` timer.)
 
 ## Islands
 
@@ -104,9 +104,13 @@ loads `assets/scripts/islands/reveal.js` by convention.
 1. Markup opts in with `data-island="<name>"`. `data-island-eager`
    hydrates immediately (above the fold); otherwise hydration waits for
    the element to near the viewport (`IntersectionObserver`, 100px
-   `rootMargin`).
+   `rootMargin`). A custom same-origin `data-island-src` under `/islands/`
+   is allowed; the host rejects anything else.
 2. The module default-exports one function receiving the element. Never
-   put `<script>` logic in Twig; never enqueue island files separately.
+   put `<script>` logic in Twig — the only exceptions are the one-line
+   `documentElement.classList` marker and the `cnp-host-fallback` timer in
+   `partials/head.twig`, which keeps `reveal` content visible if the host
+   module itself fails to load; never enqueue island files separately.
 3. Heavy dependencies stay inside the island that needs them, imported
    from a version-pinned CDN URL (Motion) or a pinned file under
    `assets/vendor/<lib>-<version>.js`.

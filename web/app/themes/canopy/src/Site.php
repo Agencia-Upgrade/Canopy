@@ -278,12 +278,14 @@ class Site extends TimberSite
             }
         }
 
+        // WHY: HEX_TAG|HEX_AMP keeps `</script>` inside titles/excerpts from
+        // breaking out of the JSON-LD block; values include post data.
         echo '<script type="application/ld+json">' . wp_json_encode(
             [
                 '@context' => 'https://schema.org',
                 '@graph'   => $graph,
             ],
-            JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
+            JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP,
         ) . '</script>' . "\n";
     }
 

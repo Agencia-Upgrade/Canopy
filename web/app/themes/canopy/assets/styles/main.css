@@ -148,6 +148,13 @@
     html.js .cnp-reveal[data-island="reveal"] {
       opacity: 0;
     }
+
+    /* WHY: head.twig arms cnp-host-fallback 2.5s after parse. If the site.js
+       module failed, the gate above would hide content forever; this shows it.
+       Specificity beats the gate, so no !important. */
+    html.js.cnp-host-fallback .cnp-reveal[data-island="reveal"] {
+      opacity: 1;
+    }
   }
 
   @scope (.cnp-main) {

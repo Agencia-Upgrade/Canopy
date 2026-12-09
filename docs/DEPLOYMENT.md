@@ -25,6 +25,7 @@ composer install --no-dev --optimize-autoloader
 wp rewrite flush --allow-root
 wp cache flush --allow-root
 wp eval 'Timber\Cache\Cleaner::clear_cache_timber();' --allow-root
+wp eval 'Timber\Cache\Cleaner::clear_cache_twig();' --allow-root
 ```
 
 Cloudflare cache is purged when its secrets are set. Manual deploy is the
@@ -53,6 +54,7 @@ composer install --no-dev --optimize-autoloader
 wp rewrite flush --allow-root
 wp cache flush --allow-root
 wp eval 'Timber\Cache\Cleaner::clear_cache_timber();' --allow-root
+wp eval 'Timber\Cache\Cleaner::clear_cache_twig();' --allow-root
 ```
 
 Or push a revert commit to `main` and let the workflow redeploy it.
@@ -67,6 +69,8 @@ wp search-replace 'http://old.example.com' 'https://example.com' --dry-run --all
 wp search-replace 'http://old.example.com' 'https://example.com' --allow-root
 wp cache flush --allow-root
 wp rewrite flush --allow-root
+wp eval 'Timber\Cache\Cleaner::clear_cache_timber();' --allow-root
+wp eval 'Timber\Cache\Cleaner::clear_cache_twig();' --allow-root
 ```
 
 ## Caching

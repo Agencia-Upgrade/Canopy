@@ -1,3 +1,5 @@
+{# Menu titles carry core filters, so they print as-is like post titles in teaser.twig; only URLs escape. #}
+{% types { menu?: 'mixed', site: '\\Timber\\Site', theme: '\\Timber\\Theme' } %}
 <header class="cnp-header">
 	<div class="cnp-header__inner">
 		{{ include('components/brand.twig', { site: site, theme: theme }, with_context = false) }}

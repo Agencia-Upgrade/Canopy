@@ -1,3 +1,5 @@
+{# Footer menu titles carry core filters, so they print as-is like post titles in teaser.twig; only URLs escape. #}
+{% types { site: '\\Timber\\Site', theme: '\\Timber\\Theme', footer_menu?: 'mixed' } %}
 <footer class="cnp-footer">
 	<div class="cnp-footer__inner">
 		<div class="cnp-footer__brand">
@@ -11,7 +13,7 @@
 				{{ "now"|date('Y') }}
 			</p>
 			{% if site.description %}
-				<p class="cnp-footer__tagline">{{ site.description }}</p>
+				<p class="cnp-footer__tagline">{{ site.description|e }}</p>
 			{% endif %}
 		</div>
 

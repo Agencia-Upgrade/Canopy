@@ -10,7 +10,7 @@
 	<head>
 		{{ include('partials/head.twig', {}, with_context = false) }}
 	</head>
-	<body class="{{ body_class }}">
+	<body class="{{ body_class|e('esc_attr') }}">
 		<a href="#main" class="cnp-skip-link">{{ __('Skip to main content', 'canopy') }}</a>
 
 		{{ include('partials/header.twig', { menu: menu, site: site, theme: theme }, with_context = false) }}

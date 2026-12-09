@@ -4,7 +4,7 @@
 <article class="cnp-teaser">
 	{% if post.thumbnail %}
 		<a class="cnp-teaser__media" href="{{ post.link|e('esc_url') }}" tabindex="-1" aria-hidden="true">
-			<img src="{{ post.thumbnail.src|e('esc_url') }}" alt="" width="{{ post.thumbnail.width }}" height="{{ post.thumbnail.height }}" loading="lazy">
+			<img src="{{ post.thumbnail.src|e('esc_url') }}" alt="" width="{{ post.thumbnail.width|e('esc_attr') }}" height="{{ post.thumbnail.height|e('esc_attr') }}" loading="lazy">
 		</a>
 	{% endif %}
 	<div class="cnp-teaser__body">

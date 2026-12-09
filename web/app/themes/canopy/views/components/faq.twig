@@ -1,4 +1,4 @@
-{# Question/answer list plus FAQPage JSON-LD. Items are plain-text pairs, so HTML escapes once and JSON serializes once. #}
+{# Question/answer list plus FAQPage JSON-LD. Items are plain-text pairs, so HTML escapes once and JSON serializes once. Options 3 = JSON_HEX_TAG|JSON_HEX_AMP, so a future "</script>" in a translation cannot break out of this block. #}
 {% types { heading?: 'string', items: 'array' } %}
 {% if items|default([]) %}
 	<section class="cnp-faq">
@@ -22,10 +22,10 @@
 			{% for item in items|default([]) %}
 			{
 				"@type": "Question",
-				"name": {{ item.q|json_encode|raw }},
+				"name": {{ item.q|json_encode(3)|raw }},
 				"acceptedAnswer": {
 					"@type": "Answer",
-					"text": {{ item.a|json_encode|raw }}
+					"text": {{ item.a|json_encode(3)|raw }}
 				}
 			}{% if not loop.last %},{% endif %}
 			{% endfor %}

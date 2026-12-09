@@ -62,4 +62,4 @@ at `http://localhost:8080/wp/wp-admin`.
 
 PHPStan level 5 covers theme `src/` and the hierarchy PHP files only
 (`phpstan.neon`). Deploy: see `docs/DEPLOYMENT.md`. After deploy, flush
-rewrites, object cache, and `Timber\Cache\Cleaner::clear_cache_timber()`.
+rewrites, object cache, and `Timber\Cache\Cleaner::clear_cache_timber()` plus `Timber\Cache\Cleaner::clear_cache_twig()`.

@@ -1,5 +1,8 @@
 {# Optional Motion island. Embed with `only` and pass every block var via `with`.
-   A page without this markup never downloads Motion. #}
+   A page without this markup never downloads Motion. Block vars (eyebrow,
+   title, post, …) belong to the caller's block, not to this wrapper: only
+   class/eager/stagger/content are read here. The content fallback must be
+   pre-sanitized HTML (post.content); never pass unsanitized input as content. #}
 {% types { class?: 'string', eager?: 'bool', stagger?: 'bool', content?: 'string' } %}
 <div class="cnp-reveal{% if class|default('') %} {{ class|default('')|e }}{% endif %}" data-island="reveal"{% if eager|default(false) %} data-island-eager{% endif %}{% if stagger|default(false) %} data-reveal-stagger{% endif %}>
 	{% block reveal %}{{ content|default('')|raw }}{% endblock %}

@@ -20,7 +20,8 @@
 			{% endif %}
 
 			{% if points|default([]) %}
-				<ul class="cnp-hero__points cnp-reveal" data-island="reveal" data-reveal-stagger>
+				{# WHY: the whole hero already hydrates as one reveal island above; a nested island here double-animated the same subtree. #}
+			<ul class="cnp-hero__points">
 					{% for point in points|default([]) %}
 						<li class="cnp-hero__point">
 							<h2 class="cnp-hero__point-title">{{ point.title|e }}</h2>

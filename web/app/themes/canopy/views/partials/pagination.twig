@@ -1,3 +1,5 @@
+{# Page numbers and the injected .current class are plain strings, so they escape once here. #}
+{% types { posts: '\\Timber\\PostCollectionInterface' } %}
 {% if posts.pagination.pages is not empty %}
 	<nav class="cnp-pagination" aria-label="{{ __('Posts navigation', 'canopy') }}">
 		{% if posts.pagination.prev %}
@@ -8,9 +10,9 @@
 			{% for page in posts.pagination.pages %}
 				<li class="cnp-pagination__item">
 					{% if page.link %}
-						<a href="{{ page.link|e('esc_url') }}" class="cnp-pagination__link {{ page.class }}">{{ page.title }}</a>
+						<a href="{{ page.link|e('esc_url') }}" class="cnp-pagination__link {{ page.class|e('esc_attr') }}">{{ page.title|e }}</a>
 					{% else %}
-						<span class="cnp-pagination__link {{ page.class }}" aria-current="page">{{ page.title }}</span>
+						<span class="cnp-pagination__link {{ page.class|e('esc_attr') }}" aria-current="page">{{ page.title|e }}</span>
 					{% endif %}
 				</li>
 			{% endfor %}

@@ -22,6 +22,12 @@ Timber::render('templates/archive.twig', $context);
 Always pass `paged`; without it pagination breaks
 ([pagination guide](https://timber.github.io/docs/v2/guides/pagination)).
 
+Shipped templates do not run this query: they render the main query via
+`Timber::context()` and paginate with `posts.pagination`. Reach for
+`Timber::get_posts()` only for extra per-template queries (e.g. related
+posts on `single.php`), assigned on `$context` in that file — never in
+`addToContext()`.
+
 ## Context keys
 
 `timber/context` (`Site::addToContext()`) adds these globals:
@@ -91,6 +97,12 @@ only for sanitized post content:
 <a href="{{ post.link|e('esc_url') }}">{{ post.title }}</a>
 {{ post.content|raw }}
 ```
+
+Titles (`post.title`, menu `item.title`, `term.name`) and `post.excerpt`
+carry core filters, so they print as-is — escaping them again would
+double-escape entities. That is the documented exception to the table
+above (see `teaser.twig`); plain strings (`body_class`, pagination
+`page.class`, thumbnail dims, `site.description`) escape once.
 
 ## Timber v1 → v2 bans
 
